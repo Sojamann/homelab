@@ -107,6 +107,8 @@ Lab rules, all labelled `origin: lab`:
 | `NasPoolFull` | warning | a pool > 80% for 15m | same |
 | `NasSnapshotStale` | warning | newest snapshot of `fast/k8s-csi/vols`, `slow/fast-replica` or `slow/k8s-csi` older than 2h, for 15m | same |
 | `NasSnapshotMetricsAbsent` | warning | no snapshot metrics at all 1h (textfile cron gone) | same |
+| `NasOffsiteStale` | warning | last fully successful [off-site](backups.md#off-site) run older than 26h, for 15m | same |
+| `NasOffsiteMetricsAbsent` | warning | no off-site metric for 26h (`offsite.sh` never succeeded, or its file is gone) | same |
 | `PersistentVolumeStuckReleased` | warning | a `fast` PV `Released` 1h -- the delete is blocked, see [Storage](storage.md#fast) | same |
 | `GarageDown` | critical | Garage metrics unreachable 5m | `infrastructure/configs/garage/` |
 | `ProxmoxExporterDown` | critical | node- or pve-exporter unreachable 5m | `infrastructure/configs/proxmox/` |
@@ -225,12 +227,14 @@ job writes it every minute to the textfile directory `slow/node-exporter`
 (`nas_zpool_size_bytes`, `nas_zpool_allocated_bytes`, `nas_zpool_free_bytes`;
 written to `.tmp` and `mv`'d so it is never read half-written). A second one,
 every 10 minutes, writes `nas_snapshot_newest_timestamp_seconds{dataset}` for
-the snapshot datasets that [Backups](backups.md#zfs-snapshots) relies on. Pool state
+the snapshot datasets that [Backups](backups.md#zfs-snapshots) relies on. The
+[off-site](backups.md#off-site) script writes `nas_offsite_last_success_timestamp_seconds`
+there after a run with no failure. Pool state
 (`node_zfs_zpool_state`) comes from node-exporter itself. Install steps:
 [Build guide: TrueNAS](build/machines/truenas.md#monitoring).
 
 ```sh
-curl -s http://10.212.4.150:9100/metrics | grep -E '^(nas_zpool|nas_snapshot|node_zfs_zpool_state)'
+curl -s http://10.212.4.150:9100/metrics | grep -E '^(nas_zpool|nas_snapshot|nas_offsite|node_zfs_zpool_state)'
 ```
 
 Every pool with a size, and `state="online"` at `1`. A bump of its image is

@@ -1,7 +1,7 @@
 # Backups & restore
 
-Every backup in the lab lands on one box: the NAS's `slow` mirror. Off-site
-is not built, so the NAS is the single place everything is lost at once.
+Every backup in the lab lands on one box: the NAS's `slow` mirror. What
+cannot be rebuilt also goes [off-site](#off-site), daily, to Backblaze B2.
 
 ```mermaid
 graph LR
@@ -24,7 +24,7 @@ graph LR
   end
   LAPTOP["laptop<br/>secrets/ clone"]
   GH["GitHub<br/>homelab-secrets, private"]
-  B2["B2 off-site<br/>not built"]
+  B2["B2 off-site<br/>restic, Object Lock"]
 
   VMS -->|"23:00 daily"| PBSVM -->|"bucket proxmox-backups"| GA
   FASTZ -->|"hourly, local replication"| REPL
@@ -32,7 +32,7 @@ graph LR
   ETCD -.->|"talosctl etcd snapshot, by hand"| LAPTOP
   LAPTOP <-->|git push| GH
   ZFS -.-> GA & HAB & BULK & FASTZ
-  nas -.-x B2
+  REPL & BULK & HAB -->|"02:00 daily, restic"| B2
 ```
 
 ## Coverage {#coverage-matrix}
@@ -48,8 +48,11 @@ graph LR
 - **[Secrets repo](#secrets-repo)**: `vault.yml`, tofu state (CAs, OpenBao
   values + seal key, Pocket ID key)
 - **[etcd](#etcd-snapshots)**: by hand only
+- **[Off-site](#off-site)**: `slow/fast-replica` (every `fast` PVC),
+  `slow/k8s-csi` minus Zot, `slow/ha-backups`, `slow/users/*/files`
 - **Nothing**: PBS VM 162, TrueNAS config, Proxmox `/etc/pve`, `.vault-pass`,
-  `slow/users/*`, [off-site](#off-site). Glance is stateless.
+  `slow/users/*/time-machine`. Off the NAS: PBS's backups (`slow/garage`) and
+  Zot -- see [Off-site](#off-site). Glance is stateless.
 
 ## Scenario index
 
@@ -63,7 +66,7 @@ graph LR
 | One dead `fast` NVMe on the NAS | [TrueNAS, *Replacing a drive*](platform/truenas.md#replace-drive) |
 | Both `fast` NVMes dead | [ZFS snapshots](#zfs-snapshots), *Lost `fast` pool* |
 | Lost cluster | [Recover from zero](recover-from-zero.md); the Talos VM from [PBS](#pbs), or rebuild and restore each `fast` PVC from its old zvol ([ZFS snapshots](#zfs-snapshots)); [etcd](#etcd-snapshots) only if a snapshot exists |
-| Dead NAS | No recovery; [off-site](#off-site) not built |
+| Dead NAS | [Off-site](#off-site), *Restore*, within [Recover from zero](recover-from-zero.md) |
 | Lost laptop, or lost vault password | [Secrets repo](#secrets-repo) |
 
 ## ZFS snapshots {#zfs-snapshots}
@@ -82,7 +85,7 @@ protection against losing the pool. Built in
 | `slow/fast-replica` | local replication of `fast/k8s-csi/vols` after each snapshot | same as source |
 | `slow/garage` | daily, recursive (`meta` and `data` stay consistent) | 7d |
 | `slow/ha-backups` | daily | 14d |
-| `slow/users`, `slow/node-exporter` | none | -- |
+| `slow/users`, `slow/node-exporter`, `slow/offsite` | none | -- |
 
 Why the gaps:
 
@@ -95,6 +98,8 @@ Why the gaps:
 - `users` -- `files` is only a drop share, personal files live in
   [Nextcloud](workloads/nextcloud.md). `time-machine` below it: a snapshot
   pins the bands TM deletes; it grows forever.
+- `offsite` -- the script is in the repo, the keys in the vault, the cache
+  is rebuilt from B2.
 - `garage` short -- snapshots pin the blocks PBS GC frees. Kept at all because
   Garage has no object lock: this is what survives a client deleting its own
   bucket.
@@ -369,6 +374,73 @@ before that resource runs. Untested here; upstream:
 
 ## Off-site (B2) {#off-site}
 
-**Not built.** Intended: Backblaze B2, Nextcloud's files and
-Immich's photos first.
-Until it exists, losing the NAS loses every backup on this page.
+**How it works.** A root cron job on the NAS runs
+`machines/truenas/offsite.sh`
+daily at 02:00: restic, from its container image, into one repo at
+`<bucket>/restic` in B2. Built in
+[machines/truenas.md](build/machines/truenas.md#off-site).
+
+- **Files** (`k8s-csi`, `ha-backups`, each `users/<name>/files`): from an
+  `@offsite` snapshot it takes and destroys, mounted as `/data/<dataset>`
+  in the repo.
+- **zvols** (`slow/fast-replica/*`): the newest replication snapshot,
+  `zfs send` (non-raw) as one file, `/<pvc-uuid>.zfs`, tagged
+  `pvc=<ns>/<pvc>` from `lab:pvc`. restic dedups the stream, so a
+  daily run uploads only what changed. A new `fast` PVC is picked up by
+  itself.
+
+**Not off-site, on purpose.** Zot (`OFFSITE_EXCLUDE`): the images are
+rebuilt and pushed again. PBS's datastore (`slow/garage`): every VM it holds
+is rebuilt from tofu, and Home Assistant restores from its own backups,
+which are off-site. Time Machine: the Mac is the primary copy.
+
+**Retention.** restic keeps 30 dailies and 12 monthlies per path; a
+deleted PVC's copies age out with them. The bucket adds a floor: **Object
+Lock, Compliance, 30 days** on every upload, and a lifecycle rule deleting
+hidden versions after 30 days. Nothing -- a prune, the NAS's key, the B2
+account -- removes a version younger than 30 days. Anything uploaded is
+billed for at least that long.
+
+**Keys.** `b2_offsite_*` and `restic_offsite_password` in
+`secrets/vault.yml`, copied into `/mnt/slow/offsite/env` on the NAS. Without
+the restic password the repo is unreadable: second copy in the password
+managers.
+
+**Health check.** `NasOffsiteStale` (see [Monitoring](monitoring.md#alerts)):
+the script writes its timestamp only when every dataset and zvol made it.
+By hand, from the workstation:
+
+```sh
+mise run offsite snapshots --latest 1
+mise run offsite check
+```
+
+**Restore.** On the NAS (rebuilt: install steps 1-3 of
+[machines/truenas.md](build/machines/truenas.md#off-site) first), as root:
+
+```sh
+set -a; . /mnt/slow/offsite/env; set +a
+IMAGE=$(sed -n 's/^IMAGE=//p' /mnt/slow/offsite/offsite.sh)
+r() { docker run --rm -i -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e RESTIC_PASSWORD -e RESTIC_REPOSITORY -v /mnt/slow:/mnt/slow "$IMAGE" "$@"; }
+r snapshots --latest 1
+```
+
+- *A file dataset* -- `latest:<path>` restores the contents, not the
+  `/data/...` around them. On a rebuilt NAS straight into the empty dataset;
+  otherwise into a scratch directory, then as in
+  [ZFS snapshots](#zfs-snapshots), *Restore a `bulk` PVC*, with it as source:
+  ```sh
+  r restore latest:/data/k8s-csi --path /data/k8s-csi --target /mnt/slow/k8s-csi
+  ```
+- *A zvol*, back to a zvol with its old name and `lab:pvc`; from there the
+  [`fast` restore](#zfs-snapshots) as for a lost pool:
+  ```sh
+  r snapshots --latest 1 --tag pvc=<ns>/<pvc>  # its /pvc-<uuid>.zfs
+  zfs create slow/fast-replica-old             # once
+  r dump --path /pvc-<uuid>.zfs latest /pvc-<uuid>.zfs | zfs recv -u slow/fast-replica-old/pvc-<uuid>
+  zfs set lab:pvc=<ns>/<pvc> slow/fast-replica-old/pvc-<uuid>
+  ```
+  `-old`, not `slow/fast-replica`: the replication task recreates that one
+  and fails on a dataset it does not share a snapshot with.
+
+Tested: a zvol through B2 back to `zfs recv`, `cmp`-identical to its source.

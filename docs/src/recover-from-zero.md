@@ -4,8 +4,8 @@ The order to bring the lab back in, what you need before you start, and when
 each backup is restored. The steps themselves live on the linked pages.
 
 Not every disaster is this one. Something narrower broke: the
-[scenario index](backups.md#scenario-index). The NAS is gone: there is no
-recovery yet -- see [Off-site](backups.md#off-site).
+[scenario index](backups.md#scenario-index). The NAS is gone too: the same
+order, with [the NAS lost](#nas-lost) below.
 
 ## Have in hand
 
@@ -21,7 +21,7 @@ Without the first three, stop: nothing below works.
 | The ZFS pool passphrase | unlocks `fast` and `slow` after a TrueNAS reinstall | the password managers |
 | Home Assistant's backup encryption key | without it its own backups are unreadable | the password managers |
 | OpenBao recovery keys, Vaultwarden admin token plaintext, Kassenbuch password | admin of those apps | the password managers |
-| **The off-site key** | -- | off-site is not built; nothing to have yet |
+| **The off-site key**: `b2_offsite_*`, `restic_offsite_password` in `secrets/vault.yml`; Backblaze login | with the NAS gone, the only copy of the data | the restic password: second copy in the password managers; without it the off-site repo is unreadable |
 
 Second copies of all of these are kept in several password managers, not
 only the lab's Vaultwarden.
@@ -137,3 +137,21 @@ pvesm list pbs-s3 | tail                    # tonight's 23:00 run is there tomor
   Nextcloud and Immich.
 - `git status` and `git -C secrets status -sb` clean and pushed -- the new
   root token and any regenerated state are backed up.
+
+## The NAS lost {#nas-lost}
+
+Everything on it is gone, PBS's datastore included. From
+[Off-site](backups.md#off-site) instead:
+
+- **Stage 3**: rebuild the NAS, then its off-site steps 1-2 (no cron job yet
+  -- a run against half-restored datasets would be today's backup). Restore
+  `k8s-csi`, `ha-backups` and `users/*/files` into their empty datasets, and
+  every zvol into `slow/fast-replica-old`, per *Restore* there. Then the cron
+  job.
+- **Stages 5-6**: PBS comes back empty. `mise run guests apply` for vpn and
+  Talos; Home Assistant as a fresh VM from its
+  [own backups](backups.md#ha-backups), now restored on `slow/ha-backups`.
+- **Stage 7**: always -- the Talos VM is new.
+- **Stage 8**: Zot is empty: push the images again (`mise run image`) before
+  the apps that pull from it can start. Then the `fast` restores above, from
+  `slow/fast-replica-old`; the `bulk` PVCs from their restored directories.

@@ -51,6 +51,7 @@ compose files: `machines/truenas/apps/garage/compose.yaml`,
 | `slow/garage/{meta,data}` | Garage LMDB and blocks, quota 1T | Garage |
 | `slow/ha-backups` | Home Assistant's own backups | SMB, user `ha-backup` |
 | `slow/node-exporter` | textfile metrics, rewritten every minute | node-exporter |
+| `slow/offsite` | `offsite.sh`, its keys and restic cache -- see [Off-site](../backups.md#off-site) | root cron job |
 | `slow/users/<name>/files` | a person's share | SMB |
 | `slow/users/<name>/time-machine` | one Mac's backups | SMB, TM preset |
 

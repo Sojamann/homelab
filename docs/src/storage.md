@@ -38,28 +38,28 @@ graph TD
 
 | What | Tier | Size | Backed up by |
 |--|--|--|--|
-| `vaultwarden-data` | `fast` | 1Gi | ZFS snapshots + replica |
-| `pocket-id-state` | `fast` | 1Gi | ZFS snapshots + replica |
-| `memos-data` | `fast` | 1Gi | ZFS snapshots + replica |
-| `mealie-data` | `fast` | 5Gi | ZFS snapshots + replica |
-| `postgres-dump` (DHS) | `fast` | 5Gi | ZFS snapshots + replica |
-| `nextcloud-html` | `fast` | 5Gi | ZFS snapshots + replica |
-| `nextcloud-db-1` (CNPG) | `fast` | 5Gi | ZFS snapshots + replica, crash-consistent |
-| `immich-db-1` (CNPG) | `fast` | 5Gi | ZFS snapshots + replica, crash-consistent |
-| `data-openbao-0` | `fast` | 1Gi | ZFS snapshots + replica; rebuilt by tofu anyway |
-| VMSingle | `fast` | 10Gi (30d, no size cap) | ZFS snapshots + replica (history only) |
-| VictoriaLogs | `fast` | 20Gi (capped at 16GiB, 30d) | ZFS snapshots + replica (history only) |
-| Alertmanager | `fast` | 1Gi | ZFS snapshots + replica (history only) |
-| `memos-assets` -> `slow/k8s-csi/memos` | `bulk`, static PV | 5Gi (label only) | ZFS snapshots |
-| `nextcloud-data` -> `slow/k8s-csi/nextcloud` | `bulk`, static PV | 500Gi (label only) | ZFS snapshots |
-| `immich-data` -> `slow/k8s-csi/immich` | `bulk`, static PV | 500Gi (label only) | ZFS snapshots |
-| `kassenbuch-data` | `bulk` | 10Gi | ZFS snapshots |
-| `supplement-tracker-data` | `bulk` | 1Gi | ZFS snapshots |
-| `zot-data` | `bulk` | 20Gi (label only) | ZFS snapshots |
-| `slow/users/<name>/files` | `slow`, SMB per person | -- | none, drop share; personal files live in Nextcloud |
+| `vaultwarden-data` | `fast` | 1Gi | ZFS snapshots + replica + off-site |
+| `pocket-id-state` | `fast` | 1Gi | ZFS snapshots + replica + off-site |
+| `memos-data` | `fast` | 1Gi | ZFS snapshots + replica + off-site |
+| `mealie-data` | `fast` | 5Gi | ZFS snapshots + replica + off-site |
+| `postgres-dump` (DHS) | `fast` | 5Gi | ZFS snapshots + replica + off-site |
+| `nextcloud-html` | `fast` | 5Gi | ZFS snapshots + replica + off-site |
+| `nextcloud-db-1` (CNPG) | `fast` | 5Gi | ZFS snapshots + replica + off-site, crash-consistent |
+| `immich-db-1` (CNPG) | `fast` | 5Gi | ZFS snapshots + replica + off-site, crash-consistent |
+| `data-openbao-0` | `fast` | 1Gi | ZFS snapshots + replica + off-site; rebuilt by tofu anyway |
+| VMSingle | `fast` | 10Gi (30d, no size cap) | ZFS snapshots + replica + off-site (history only) |
+| VictoriaLogs | `fast` | 20Gi (capped at 16GiB, 30d) | ZFS snapshots + replica + off-site (history only) |
+| Alertmanager | `fast` | 1Gi | ZFS snapshots + replica + off-site (history only) |
+| `memos-assets` -> `slow/k8s-csi/memos` | `bulk`, static PV | 5Gi (label only) | ZFS snapshots + off-site |
+| `nextcloud-data` -> `slow/k8s-csi/nextcloud` | `bulk`, static PV | 500Gi (label only) | ZFS snapshots + off-site |
+| `immich-data` -> `slow/k8s-csi/immich` | `bulk`, static PV | 500Gi (label only) | ZFS snapshots + off-site |
+| `kassenbuch-data` | `bulk` | 10Gi | ZFS snapshots + off-site |
+| `supplement-tracker-data` | `bulk` | 1Gi | ZFS snapshots + off-site |
+| `zot-data` | `bulk` | 20Gi (label only) | ZFS snapshots; not off-site, images are rebuilt |
+| `slow/users/<name>/files` | `slow`, SMB per person | -- | off-site only, drop share; personal files live in Nextcloud |
 | `slow/users/<name>/time-machine` | `slow`, SMB, quota | -- | none, by design |
 | `slow/garage` | `slow`, Garage S3, quota 1T | -- | ZFS snapshots, 7d |
-| `slow/ha-backups` | `slow`, SMB, quota | -- | ZFS snapshots, 14d |
+| `slow/ha-backups` | `slow`, SMB, quota | -- | ZFS snapshots, 14d + off-site |
 | `slow/node-exporter` | `slow` | -- | none, rewritten every minute |
 | VMs 160, 161, 162, 4010 | `local` on titan | 16G / 32G / 20G+8G / 40G | PBS (not 162) |
 

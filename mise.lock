@@ -3,6 +3,7 @@
 [[tools.aws-cli]]
 version = "2.36.50"
 backend = "aqua:aws/aws-cli"
+unsupported_platforms = ["windows-x64"]
 
 [tools.aws-cli."platforms.linux-arm64"]
 checksum = "sha256:012cd0564c474f560ea42096a58738991c4004da70b28adba4419869619dde18"
@@ -322,6 +323,51 @@ url_api = "https://api.github.com/repos/opentofu/opentofu/releases/assets/520762
 [[tools."pipx:ansible-core"]]
 version = "2.20.8"
 backend = "pipx:ansible-core"
+
+[[tools.restic]]
+version = "0.18.1"
+backend = "aqua:restic/restic"
+
+[tools.restic."platforms.linux-arm64"]
+checksum = "sha256:87f53fddde38764095e9c058a3b31834052c37e5826d2acf34e18923c006bd45"
+checksum_source = "mise-versions"
+url = "https://github.com/restic/restic/releases/download/v0.18.1/restic_0.18.1_linux_arm64.bz2"
+url_api = "https://api.github.com/repos/restic/restic/releases/assets/295705139"
+
+[tools.restic."platforms.linux-arm64-musl"]
+checksum = "sha256:87f53fddde38764095e9c058a3b31834052c37e5826d2acf34e18923c006bd45"
+checksum_source = "mise-versions"
+url = "https://github.com/restic/restic/releases/download/v0.18.1/restic_0.18.1_linux_arm64.bz2"
+url_api = "https://api.github.com/repos/restic/restic/releases/assets/295705139"
+
+[tools.restic."platforms.linux-x64"]
+checksum = "sha256:680838f19d67151adba227e1570cdd8af12c19cf1735783ed1ba928bc41f363d"
+checksum_source = "mise-versions"
+url = "https://github.com/restic/restic/releases/download/v0.18.1/restic_0.18.1_linux_amd64.bz2"
+url_api = "https://api.github.com/repos/restic/restic/releases/assets/295705029"
+
+[tools.restic."platforms.linux-x64-musl"]
+checksum = "sha256:680838f19d67151adba227e1570cdd8af12c19cf1735783ed1ba928bc41f363d"
+checksum_source = "mise-versions"
+url = "https://github.com/restic/restic/releases/download/v0.18.1/restic_0.18.1_linux_amd64.bz2"
+url_api = "https://api.github.com/repos/restic/restic/releases/assets/295705029"
+
+[tools.restic."platforms.macos-arm64"]
+checksum = "sha256:193fccc8bb4567b498923bc70261e104ff22be88016f0f108b035dad372ab711"
+url = "https://github.com/restic/restic/releases/download/v0.18.1/restic_0.18.1_darwin_arm64.bz2"
+url_api = "https://api.github.com/repos/restic/restic/releases/assets/295704737"
+
+[tools.restic."platforms.macos-x64"]
+checksum = "sha256:eb8543ed92ff1ddb67762daebf09f7bea4b0c37d21edb6a910bee3d4f514015f"
+checksum_source = "mise-versions"
+url = "https://github.com/restic/restic/releases/download/v0.18.1/restic_0.18.1_darwin_amd64.bz2"
+url_api = "https://api.github.com/repos/restic/restic/releases/assets/295704691"
+
+[tools.restic."platforms.windows-x64"]
+checksum = "sha256:0c1a713440578cb400d2e76208feb24f1b339426b075a21f73b6b2132692515d"
+checksum_source = "mise-versions"
+url = "https://github.com/restic/restic/releases/download/v0.18.1/restic_0.18.1_windows_amd64.zip"
+url_api = "https://api.github.com/repos/restic/restic/releases/assets/295705700"
 
 [[tools.talosctl]]
 version = "1.14.6"

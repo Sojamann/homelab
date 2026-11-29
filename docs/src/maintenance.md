@@ -77,6 +77,8 @@ its UI).
   occasionally test-restore a file ([ZFS snapshots](backups.md#zfs-snapshots))
 - apps (`machines/truenas/apps/`): after merging a Renovate bump, edit the app
   in TrueNAS and set the new tag -- nothing applies it automatically
+- `machines/truenas/offsite.sh`: after a Renovate bump of its restic image or
+  any edit, copy it to `/mnt/slow/offsite/` again
 
 ### Backups {#backups}
 
@@ -85,6 +87,8 @@ its UI).
 - PBS: PBS -> *Datastore* -> `proxmox-backups` -> *Content*: last snapshot per
   VM from last night, verify state OK. Nothing alerts on a failed job.
 - Home Assistant: *Settings* -> *System* -> *Backups* shows a recent one.
+- off-site: `NasOffsiteStale` is the check; now and then `mise run offsite
+  check` and a test restore of one zvol ([Off-site](backups.md#off-site), *Restore*)
 - `git -C secrets status -sb` -- nothing "ahead" (not pushed is not backed up)
 - after removing an app for good, destroy its replicas on `slow/fast-replica`
   -- see [ZFS snapshots, *Removing an app*](backups.md#zfs-snapshots)

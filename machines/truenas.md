@@ -120,6 +120,7 @@ slow/
 │   └── data         object blocks
 ├── ha-backups/      Home Assistant's own backups, over SMB
 ├── node-exporter/   textfile metrics, see Monitoring
+├── offsite/         the off-site script, its keys and cache, see Off-site (B2)
 ├── users/<name>/files/          the SMB share root
 └── users/<name>/time-machine/   (optional) one Mac
 ```
@@ -146,6 +147,7 @@ by hand, and every `bulk` volume lives within it.
 | `garage/data`               | 1M         | lz4   | via `garage` task | Garage (blocks)         |
 | `ha-backups`                | 1M         | lz4   | daily, **14d**    | SMB, Home Assistant     |
 | `node-exporter`             | 128K       | lz4   | **none**          | node-exporter app (ro)  |
+| `offsite`                   | 128K       | lz4   | **none**          | root only, `offsite.sh` |
 | `users`                     | 128K       | zstd  | **none**          | -- (children only)      |
 | `users/<name>`              | 128K       | zstd  | **none**          | -- (children only)      |
 | `users/<name>/files`        | 128K       | zstd  | **none**          | SMB, per person         |
@@ -156,6 +158,8 @@ Setting them up:
 
 - `garage` -- recursive, so `meta` and `data` stay consistent.
 - `node-exporter` -- rewritten every minute, nothing worth keeping.
+- `offsite` -- nothing to keep: script in the repo, keys in the vault, cache
+  rebuilt from B2. Owner `root:root`, mode 700.
 - `ha-backups` -- 1M because a backup is one multi-GB tar written straight
   through, and `lz4` is a near no-op on it.
 - `k8s-csi` -- not recursive: the PVs under it are directories, not datasets,
@@ -439,3 +443,51 @@ reads; k8s consumers get it via platform at `kv/<ns>/<app>/s3`.
 | Bucket | Quota | Consumer |
 |--------|-------|----------|
 | `proxmox-backups` | 300G | PBS datastore, see [PBS](../docs/src/backups.md#pbs) |
+
+## Off-site (B2) {#off-site}
+
+restic into B2, daily, by a root cron job. Why and what:
+[Off-site](../docs/src/backups.md#off-site).
+
+0. B2, once: a private bucket with **Object Lock** on; *Object Lock* ->
+   default retention **Compliance, 30 days**; *Lifecycle Settings* -> keep
+   prior versions **30 days**; an application key on that bucket only. Keys,
+   endpoint, bucket and a new `restic_offsite_password` (`openssl rand -base64
+   32`, second copy in the password managers) into `secrets/vault.yml`, then
+   from the workstation: `mise run offsite init`.
+1. dataset `slow/offsite`, preset **Generic**, per [the table](#creating-datasets);
+   then in a root shell:
+   ```sh
+   chmod 700 /mnt/slow/offsite && mkdir /mnt/slow/offsite/cache
+   ```
+2. [offsite.sh](./truenas/offsite.sh) to `/mnt/slow/offsite/offsite.sh`, and
+   `/mnt/slow/offsite/env`, mode 0600, from `secrets/vault.yml`:
+   ```sh
+   AWS_ACCESS_KEY_ID='<b2_offsite_key_id>'
+   AWS_SECRET_ACCESS_KEY='<b2_offsite_app_key>'
+   RESTIC_PASSWORD='<restic_offsite_password>'
+   RESTIC_REPOSITORY='s3:https://<b2_offsite_endpoint>/<b2_offsite_bucket>/restic'
+   OFFSITE_EXCLUDE='<zot's PV>'
+   ```
+   Sourced by bash, so single-quoted (unlike the vault). All root-only:
+   ```sh
+   chown -R root:root /mnt/slow/offsite
+   chmod 700 /mnt/slow/offsite/cache /mnt/slow/offsite/offsite.sh
+   chmod 600 /mnt/slow/offsite/env
+   ```
+   `<zot's PV>`: `kubectl -n zot get pvc zot-data -o jsonpath='{.spec.volumeName}'`.
+   A recreated Zot PVC gets a new one; until it is updated, Zot is backed up
+   too -- fails safe.
+3. *Cron Jobs* -> *Add*, user `root`, `0 2 * * *` -- after the 00:00 daily
+   snapshots:
+   ```sh
+   bash /mnt/slow/offsite/offsite.sh
+   ```
+4. *Run Now* once, then from the workstation:
+   ```sh
+   mise run offsite snapshots --latest 1
+   curl -s http://10.212.4.150:9100/metrics | grep nas_offsite
+   ```
+
+After a Renovate bump of the restic image or any change to the script: copy
+it to the NAS again.
