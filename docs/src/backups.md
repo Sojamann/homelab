@@ -48,7 +48,8 @@ graph LR
 - **[Secrets repo](#secrets-repo)**: `vault.yml`, tofu state (CAs, OpenBao
   values + seal key, Pocket ID key)
 - **[etcd](#etcd-snapshots)**: by hand only
-- **[Off-site](#off-site)**: `slow/fast-replica` (every `fast` PVC),
+- **[Off-site](#off-site)**: `slow/fast-replica` (every `fast` PVC but
+  VMSingle and VictoriaLogs),
   `slow/k8s-csi` minus Zot, `slow/ha-backups`, `slow/users/*/files`
 - **Nothing**: PBS VM 162, TrueNAS config, Proxmox `/etc/pve`, `.vault-pass`,
   `slow/users/*/time-machine`. Off the NAS: PBS's backups (`slow/garage`) and
@@ -387,10 +388,12 @@ daily at 02:00: restic, from its container image, into one repo at
   `zfs send` (non-raw) as one file, `/<pvc-uuid>.zfs`, tagged
   `pvc=<ns>/<pvc>` from `lab:pvc`. restic dedups the stream, so a
   daily run uploads only what changed. A new `fast` PVC is picked up by
-  itself.
+  itself, unless listed in `SKIP_PVCS`.
 
 **Not off-site, on purpose.** Zot (`OFFSITE_EXCLUDE`): the images are
-rebuilt and pushed again. PBS's datastore (`slow/garage`): every VM it holds
+rebuilt and pushed again. VMSingle and VictoriaLogs (`SKIP_PVCS` in the
+script, by `lab:pvc`): history only, and the bulk of the zvols, rewritten
+daily -- most of every upload and of the locked storage. PBS's datastore (`slow/garage`): every VM it holds
 is rebuilt from tofu, and Home Assistant restores from its own backups,
 which are off-site. Time Machine: the Mac is the primary copy.
 

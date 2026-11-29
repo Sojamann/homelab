@@ -10,6 +10,8 @@ set -euo pipefail
 D=/mnt/slow/offsite
 IMAGE=restic/restic:0.18.1
 FILES=(k8s-csi ha-backups)   # datasets under slow; each users/<name>/files added below
+# zvols to skip, by lab:pvc: monitoring history, large and rewritten daily
+SKIP_PVCS=" monitoring/vmsingle-vm monitoring/server-volume-victoria-logs-server-0 "
 PROM=/mnt/slow/node-exporter/offsite.prom
 mounts=()
 
@@ -54,9 +56,10 @@ mounts=()
 # forget it.
 out=$(mktemp)
 for z in $(zfs list -H -o name -t volume -r slow/fast-replica); do
+  pvc=$(zfs get -H -o value lab:pvc "$z")
+  [[ "$SKIP_PVCS" == *" $pvc "* ]] && continue
   s=$(zfs list -H -t snapshot -o name -s creation -d1 "$z" | tail -1)
   [ -n "$s" ] || { fail "$z: no snapshot"; continue; }
-  pvc=$(zfs get -H -o value lab:pvc "$z")
   set +e
   zfs send "$s" | r backup --quiet --json --stdin --stdin-filename "${z##*/}.zfs" \
     --tag "pvc=$pvc" --tag "zfs=${s#*@}" >"$out"

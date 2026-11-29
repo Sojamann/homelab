@@ -47,8 +47,8 @@ graph TD
 | `nextcloud-db-1` (CNPG) | `fast` | 5Gi | ZFS snapshots + replica + off-site, crash-consistent |
 | `immich-db-1` (CNPG) | `fast` | 5Gi | ZFS snapshots + replica + off-site, crash-consistent |
 | `data-openbao-0` | `fast` | 1Gi | ZFS snapshots + replica + off-site; rebuilt by tofu anyway |
-| VMSingle | `fast` | 10Gi (30d, no size cap) | ZFS snapshots + replica + off-site (history only) |
-| VictoriaLogs | `fast` | 20Gi (capped at 16GiB, 30d) | ZFS snapshots + replica + off-site (history only) |
+| VMSingle | `fast` | 10Gi (30d, no size cap) | ZFS snapshots + replica (history only, not off-site) |
+| VictoriaLogs | `fast` | 20Gi (capped at 16GiB, 30d) | ZFS snapshots + replica (history only, not off-site) |
 | Alertmanager | `fast` | 1Gi | ZFS snapshots + replica + off-site (history only) |
 | `memos-assets` -> `slow/k8s-csi/memos` | `bulk`, static PV | 5Gi (label only) | ZFS snapshots + off-site |
 | `nextcloud-data` -> `slow/k8s-csi/nextcloud` | `bulk`, static PV | 500Gi (label only) | ZFS snapshots + off-site |
