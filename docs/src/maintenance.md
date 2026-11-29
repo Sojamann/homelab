@@ -20,8 +20,9 @@ outstanding.
   registry has no release date, as with ghcr.io charts).
 - The **`flux` submodule pointer** is the exception: Renovate commits it
   straight to `main` whenever homelab-apps moves, since Flux reads that repo
-  directly and the pointer is only a record. The `secrets` pointer is never
-  touched -- it moves only through `mise run save`.
+  directly and the pointer is only a record. Its branch is rebased whenever
+  `main` moves, so a stale bump cannot rewind a pointer set by hand. The
+  `secrets` pointer is never touched -- it moves only through `mise run save`.
 - **Tofu providers and modules** are batched into one `terraform` PR, opened
   Monday mornings.
 - **Talos and Kubernetes** get one PR per minor, since they upgrade one minor

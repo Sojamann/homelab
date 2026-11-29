@@ -83,7 +83,8 @@
       "automerge": true,
       "automergeType": "branch",
       "ignoreTests": true,
-      "minimumReleaseAge": null
+      "minimumReleaseAge": null,
+      "rebaseWhen": "behind-base-branch"
     },
     {
       "description": "secrets/ only moves through `mise run save`",
