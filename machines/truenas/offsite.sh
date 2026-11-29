@@ -8,7 +8,7 @@
 set -euo pipefail
 
 D=/mnt/slow/offsite
-IMAGE=restic/restic:0.18.1
+IMAGE=restic/restic:0.20.0
 FILES=(k8s-csi ha-backups)   # datasets under slow; each users/<name>/files added below
 # zvols to skip, by lab:pvc: monitoring history, large and rewritten daily
 SKIP_PVCS=" monitoring/vmsingle-vm monitoring/server-volume-victoria-logs-server-0 "
