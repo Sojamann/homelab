@@ -183,9 +183,9 @@ The chart's own are off. Ours live flat in
 | Lab (home) | traffic lights only -- NAS pools + host, Proxmox hosts + storage, k8s nodes, the DHS box: status, CPU, memory, disk, network errors/drops; each links to its detail dashboard |
 | K8s Overview | the quick look -- CPU, memory (usage + requests), network, disk per node; what each PVC holds |
 | K8s Detail | digging in -- stats, per namespace, per pod CPU/throttling/memory, a pods table |
-| NAS | pool fill + state, CPU, memory with ARC split out, ARC hit ratio, network |
+| NAS | pool fill + state, CPU, memory with ARC split out, ARC hit ratio, network, temperatures (CPU, NVMe, SATA, NICs) |
 | Garage | upstream's: API requests + errors, disk I/O, resync and table queues |
-| Proxmox | quorum, storage fill, CPU, memory (usage + assigned), root fs, network per host; a guests table |
+| Proxmox | quorum, storage fill, CPU, memory (usage + assigned), root fs, network, CPU temperature per host; a guests table |
 
 Anything else: *Explore* -> VictoriaMetrics, or VMUI. Logs: *Explore* -> VictoriaLogs; no
 logs dashboard yet.
