@@ -447,3 +447,6 @@ r snapshots --latest 1
   and fails on a dataset it does not share a snapshot with.
 
 Tested: a zvol through B2 back to `zfs recv`, `cmp`-identical to its source.
+Drilled 2026-11-30: Vaultwarden's zvol from B2 into a scratch `fast` PVC, app
+up on a drill hostname, login and a vault item OK. A drill PVC alive at 02:00
+goes off-site and is locked 30 days: tear down same day.
