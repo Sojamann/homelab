@@ -31,6 +31,9 @@ outstanding.
   order, one at a time -- see [Nextcloud](workloads/nextcloud.md#admin).
 - **Immich**'s server and ML images bump together in one PR; they must match.
   Read the release notes first -- see [Immich](workloads/immich.md#admin).
+- **ExcaliDash**'s backend and frontend bump together in one PR: one
+  release, one tag. The backend's tag is in two lines (init container and
+  main) -- see [ExcaliDash](workloads/excalidash.md#gotchas).
 - **Images in our own Zot registry** are skipped; `mise run image` pushes and
   bumps those (see [Zot](platform/zot.md)).
 

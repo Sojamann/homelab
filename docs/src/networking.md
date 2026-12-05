@@ -180,6 +180,37 @@ What breaks without it: the Gateway or its certificate down is every app at
 once. Infrastructure on `<lab_domain>` (Proxmox, PBS, TrueNAS) does not go
 through it.
 
+## App network policies {#app-network-policies}
+
+Inside the cluster everything may talk to everything, except where an app
+brings its own policy. Third-party apps are less trusted than core infra, so
+an app may ship a `CiliumNetworkPolicy` in `flux/apps/<app>/networkpolicy.yaml`:
+an explicit allow-list per pod, for ingress and egress. Per app, not a
+cluster-wide tier, because what an app needs differs (a CNPG app needs its
+Postgres, an OIDC app Pocket ID). Today: [ExcaliDash](workloads/excalidash.md#where-it-runs).
+
+- **Selecting a pod makes it default-deny** in each direction the policy
+  covers (`enableDefaultDeny`, Cilium's default, set explicitly to say so).
+  Pods no policy selects stay allow-all.
+- **Stateful.** Replies to an allowed connection pass; denying egress stops
+  only connections the pod opens itself.
+- **The Gateway is the `ingress` entity.** Cilium's Gateway API is Envoy
+  inside Cilium, and its traffic to a backend carries the reserved `ingress`
+  identity: allow it with `fromEntities: [ingress]`. A selector on the
+  `gateway` namespace matches nothing -- there is no pod there.
+- **An OIDC app's minimum egress:** kube-dns on 53 (UDP and TCP), Pocket ID
+  on 443, and in-namespace hops (frontend -> backend). The issuer
+  `login.<app_domain>` resolves to the Gateway VIP `10.212.4.200`, so the
+  rule is `toCIDR: 10.212.4.200/32` -- **untested**: with
+  `kubeProxyReplacement` the VIP may be translated before policy sees it, and
+  `toEntities: [ingress]` may be the selector that works. Test after the first
+  deploy and correct this line.
+- Kubelet probes come from the host and are allowed regardless. Browser-side
+  fetches (fonts, CDNs) never touch pod egress.
+
+Dropped flows: `hubble observe -n <ns> --verdict DROPPED`, where Hubble is
+on. The VLAN-level rules are separate: [Firewall intent](#firewall).
+
 ## Tailscale {#tailscale}
 
 Remote access. SaaS control plane; the lab's side is the `vpn` VM (160), a

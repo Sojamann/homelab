@@ -249,6 +249,26 @@ resource "vault_kv_secret_v2" "immich" {
 }
 
 ####################################
+#            EXCALIDASH            #
+####################################
+
+# The Pocket ID client only. No admin: SSO only, `admins` get the admin role.
+# The JWT/CSRF signing keys are not here on purpose: the entrypoint generates
+# them into the data volume on first start, and losing them only logs
+# everyone out.
+resource "vault_kv_secret_v2" "excalidash" {
+  mount = vault_mount.kv.path
+  name  = "excalidash/app"
+
+  delete_all_versions = true
+
+  data_json = jsonencode({
+    oidc-client-id     = var.excalidash_oidc_client_id
+    oidc-client-secret = var.excalidash_oidc_client_secret
+  })
+}
+
+####################################
 #            TAILSCALE             #
 ####################################
 

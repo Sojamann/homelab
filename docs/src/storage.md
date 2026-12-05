@@ -42,6 +42,7 @@ graph TD
 | `pocket-id-state` | `fast` | 1Gi | ZFS snapshots + replica + off-site |
 | `memos-data` | `fast` | 1Gi | ZFS snapshots + replica + off-site |
 | `mealie-data` | `fast` | 5Gi | ZFS snapshots + replica + off-site |
+| `excalidash-data` | `fast` | 1Gi | ZFS snapshots + replica + off-site |
 | `postgres-dump` (DHS) | `fast` | 5Gi | ZFS snapshots + replica + off-site |
 | `nextcloud-html` | `fast` | 5Gi | ZFS snapshots + replica + off-site |
 | `nextcloud-db-1` (CNPG) | `fast` | 5Gi | ZFS snapshots + replica + off-site, crash-consistent |
