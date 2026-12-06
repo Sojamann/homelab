@@ -37,7 +37,7 @@ Wiring and the reasons for the init container and read-only roots:
 | Pod | In | Out |
 |--|--|--|
 | frontend | Gateway (`ingress` entity) on 8080 | kube-dns 53; backend 8000 |
-| backend | frontend on 8000 | kube-dns 53; Pocket ID 443 via the Gateway VIP `10.212.4.200` (**untested**) |
+| backend | frontend on 8000 | kube-dns 53; Pocket ID 443 through the Gateway (`toEntities: [ingress]`) |
 
 Nothing else: no internet, LAN, NAS or other namespaces. The browser loads
 fonts and libraries itself, not through the pods. Background:
@@ -106,10 +106,11 @@ someone admin:** add them to `admins`; it takes effect at their next login.
    ```
    A timeout here, with both pods Ready, points at the frontend's ingress rule
    (`fromEntities: [ingress]`).
-2. Log in through Pocket ID in a browser. If it fails with a connect error or
-   a timeout to the issuer (`kubectl -n excalidash logs deploy/excalidash-backend | grep -i oidc`),
-   the backend's `toCIDR: 10.212.4.200/32` egress rule is the suspect -- try
-   `toEntities: [ingress]` in its place.
+2. Log in through Pocket ID in a browser. On failure, check
+   `kubectl -n excalidash logs deploy/excalidash-backend | grep -i oidc`:
+   `expected 200 OK, got: 403 Forbidden` at `Issuer.discover` is Cilium's
+   Envoy denying the backend's egress to the Gateway -- see
+   [Networking](../networking.md#app-network-policies).
 3. Egress is denied:
    ```sh
    kubectl -n excalidash exec deploy/excalidash-backend -- node -e "require('https').get('https://example.com',r=>console.log(r.statusCode)).on('error',e=>console.log('blocked',e.code))"

@@ -199,12 +199,14 @@ Postgres, an OIDC app Pocket ID). Today: [ExcaliDash](workloads/excalidash.md#wh
   identity: allow it with `fromEntities: [ingress]`. A selector on the
   `gateway` namespace matches nothing -- there is no pod there.
 - **An OIDC app's minimum egress:** kube-dns on 53 (UDP and TCP), Pocket ID
-  on 443, and in-namespace hops (frontend -> backend). The issuer
-  `login.<app_domain>` resolves to the Gateway VIP `10.212.4.200`, so the
-  rule is `toCIDR: 10.212.4.200/32` -- **untested**: with
-  `kubeProxyReplacement` the VIP may be translated before policy sees it, and
-  `toEntities: [ingress]` may be the selector that works. Test after the first
-  deploy and correct this line.
+  on 443, and in-namespace hops (frontend -> backend).
+- **A pod calling a `*.<app_domain>` name goes through the Gateway: allow it
+  with `toEntities: [ingress]`**, not `toCIDR` on the VIP `10.212.4.200`.
+  Envoy checks the pod's egress against the `ingress` identity; a `toCIDR`
+  rule lets the TCP connection through and then Envoy answers `403 Access
+  denied` (`server: envoy`, 15 bytes). Found on ExcaliDash's first deploy.
+  The rule opens every app behind the Gateway, not just Pocket ID -- the
+  narrowest Cilium allows at L3/L4.
 - Kubelet probes come from the host and are allowed regardless. Browser-side
   fetches (fonts, CDNs) never touch pod egress.
 
