@@ -37,7 +37,7 @@ Wiring and the reasons for the init container and read-only roots:
 | Pod | In | Out |
 |--|--|--|
 | frontend | Gateway (`ingress` entity) on 8080 | kube-dns 53; backend 8000 |
-| backend | frontend on 8000 | kube-dns 53; Pocket ID 443 through the Gateway (`toEntities: [ingress]`) |
+| backend | frontend on 8000 | kube-dns 53; Pocket ID through the Gateway (rule on the Pocket ID pod, 1411) |
 
 Nothing else: no internet, LAN, NAS or other namespaces. The browser loads
 fonts and libraries itself, not through the pods. Background:
