@@ -56,6 +56,7 @@ graph TD
 | `immich-data` -> `slow/k8s-csi/immich` | `bulk`, static PV | 500Gi (label only) | ZFS snapshots + off-site |
 | `kassenbuch-data` | `bulk` | 10Gi | ZFS snapshots + off-site |
 | `supplement-tracker-data` | `bulk` | 1Gi | ZFS snapshots + off-site |
+| `household-ledger-data` | `bulk` | 1Gi | ZFS snapshots + off-site |
 | `zot-data` | `bulk` | 20Gi (label only) | ZFS snapshots; not off-site, images are rebuilt |
 | `slow/users/<name>/files` | `slow`, SMB per person | -- | off-site only, drop share; personal files live in Nextcloud |
 | `slow/users/<name>/time-machine` | `slow`, SMB, quota | -- | none, by design |

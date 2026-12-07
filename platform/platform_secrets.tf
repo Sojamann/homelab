@@ -269,6 +269,23 @@ resource "vault_kv_secret_v2" "excalidash" {
 }
 
 ####################################
+#         HOUSEHOLD LEDGER         #
+####################################
+
+# The Pocket ID client only. No break-glass: SSO only.
+resource "vault_kv_secret_v2" "household_ledger" {
+  mount = vault_mount.kv.path
+  name  = "household-ledger/app"
+
+  delete_all_versions = true
+
+  data_json = jsonencode({
+    oidc-client-id     = var.household_ledger_oidc_client_id
+    oidc-client-secret = var.household_ledger_oidc_client_secret
+  })
+}
+
+####################################
 #            TAILSCALE             #
 ####################################
 

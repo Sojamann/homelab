@@ -152,7 +152,8 @@ case "$layer" in
       mealie_oidc_client_id mealie_oidc_client_secret \
       nextcloud_oidc_client_id nextcloud_oidc_client_secret \
       immich_oidc_client_id immich_oidc_client_secret \
-      excalidash_oidc_client_id excalidash_oidc_client_secret; do
+      excalidash_oidc_client_id excalidash_oidc_client_secret \
+      household_ledger_oidc_client_id household_ledger_oidc_client_secret; do
       value="$(vault_require secrets/vault.yml "$key")"
       export "TF_VAR_$key=$value"
     done

@@ -42,7 +42,7 @@ graph LR
   Alertmanager, VictoriaLogs
 - **`bulk`** ([ZFS](#zfs-snapshots)): Memos attachments, Nextcloud files,
   Immich photos,
-  Kassenbuch, Supplement tracker, Zot
+  Kassenbuch, Supplement tracker, Household ledger, Zot
 - **[PBS](#pbs)**: VMs 160 (VPN), 161 (Home Assistant, plus
   [its own backups](#ha-backups)), 4010 (Talos)
 - **[Secrets repo](#secrets-repo)**: `vault.yml`, tofu state (CAs, OpenBao

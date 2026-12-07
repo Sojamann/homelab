@@ -125,6 +125,7 @@ Gateway API `Gateway` (`lab`, namespace `gateway`) on `10.212.4.200`:
 | `passwords` | [Vaultwarden](workloads/vaultwarden.md) |
 | `kassenbuch` | [Kassenbuch](workloads/kassenbuch.md) |
 | `supplements` | [Supplement tracker](workloads/supplement-tracker.md) |
+| `ledger` | [Household ledger](workloads/household-ledger.md) |
 | `dash` | [Glance](workloads/glance.md) |
 | `login` | [Pocket ID](platform/pocket-id.md) |
 | `bao` | [OpenBao](platform/openbao.md) |
@@ -187,7 +188,8 @@ brings its own policy. Third-party apps are less trusted than core infra, so
 an app may ship a `CiliumNetworkPolicy` in `flux/apps/<app>/networkpolicy.yaml`:
 an explicit allow-list per pod, for ingress and egress. Per app, not a
 cluster-wide tier, because what an app needs differs (a CNPG app needs its
-Postgres, an OIDC app Pocket ID). Today: [ExcaliDash](workloads/excalidash.md#where-it-runs).
+Postgres, an OIDC app Pocket ID). Today: [ExcaliDash](workloads/excalidash.md#where-it-runs),
+[Household ledger](workloads/household-ledger.md#where-it-runs).
 
 - **Selecting a pod makes it default-deny** in each direction the policy
   covers (`enableDefaultDeny`, Cilium's default, set explicitly to say so).
@@ -198,8 +200,9 @@ Postgres, an OIDC app Pocket ID). Today: [ExcaliDash](workloads/excalidash.md#wh
   inside Cilium, and its traffic to a backend carries the reserved `ingress`
   identity: allow it with `fromEntities: [ingress]`. A selector on the
   `gateway` namespace matches nothing -- there is no pod there.
-- **An OIDC app's minimum egress:** kube-dns on 53 (UDP and TCP), Pocket ID
-  on 443, and in-namespace hops (frontend -> backend).
+- **An OIDC app's minimum egress:** kube-dns on 53 (UDP and TCP), the
+  Pocket ID pod on 1411 (next point), and in-namespace hops (frontend ->
+  backend).
 - **A pod calling a `*.<app_domain>` name goes through the Gateway, and
   Envoy enforces the pod's egress against the route's backend** -- the
   target app's pod on its *pod* port (Pocket ID: `app: pocket-id` in ns

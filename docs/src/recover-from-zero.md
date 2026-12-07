@@ -89,7 +89,7 @@ side):
 
 | Order | PVC | Page | Note |
 |--|--|--|--|
-| 1 | `pocket-id-state` | [Pocket ID](platform/pocket-id.md) | first: SSO for Grafana, OpenBao, Proxmox, PBS, Memos, Mealie, Nextcloud, Immich, ExcaliDash. Its Kustomization is `infrastructure` -- suspending it pauses every controller |
+| 1 | `pocket-id-state` | [Pocket ID](platform/pocket-id.md) | first: SSO for Grafana, OpenBao, Proxmox, PBS, Memos, Mealie, Nextcloud, Immich, ExcaliDash, Household ledger. Its Kustomization is `infrastructure` -- suspending it pauses every controller |
 | 2 | `vaultwarden-data` | [Vaultwarden](workloads/vaultwarden.md) | |
 | 3 | `memos-data` | [Memos](workloads/memos.md) | the notes |
 | 4 | `mealie-data` | [Mealie](workloads/mealie.md) | the recipes |
@@ -103,7 +103,7 @@ Once every app checks out, destroy the old zvols (`zfs destroy -r`) -- their
 replicas stay until removed as in
 [ZFS snapshots, *Removing an app*](backups.md#zfs-snapshots).
 
-**`bulk` PVCs** (Kassenbuch, Supplement tracker, Zot) are recreated as new,
+**`bulk` PVCs** (Kassenbuch, Supplement tracker, Household ledger, Zot) are recreated as new,
 empty `pvc-<uuid>` directories under `slow/k8s-csi`. The old directories are
 still there: scale the app to 0, copy the old directory's contents into the
 new one on the NAS, scale up -- as in
@@ -135,7 +135,7 @@ pvesm list pbs-s3 | tail                    # tonight's 23:00 run is there tomor
 - From the tailnet, away from home: `https://passwords.<app_domain>` loads
   ([Networking](networking.md#tailscale)).
 - Pocket ID login works on Grafana, OpenBao, Proxmox, PBS, Memos, Mealie,
-  Nextcloud, Immich and ExcaliDash.
+  Nextcloud, Immich, ExcaliDash and the household ledger.
 - `git status` and `git -C secrets status -sb` clean and pushed -- the new
   root token and any regenerated state are backed up.
 

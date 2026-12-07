@@ -12,6 +12,7 @@ gateway: LAN and tailnet only, never public (see
 | [Nextcloud](nextcloud.md) | files: web UI, share links, desktop/mobile sync | LAN + tailnet, `files.<app_domain>` | ns `nextcloud` |
 | [Immich](immich.md) | photos: phone backup, timeline, faces, search | LAN + tailnet, `photos.<app_domain>` | ns `immich` |
 | [Mealie](mealie.md) | recipes, meal plan, shopping list | LAN + tailnet, `recipes.<app_domain>` | ns `mealie` |
+| [Household ledger](household-ledger.md) | shared household expenses and balances | LAN + tailnet, `ledger.<app_domain>` | ns `household-ledger` |
 | [Kassenbuch](kassenbuch.md) | the Verein's cash book | LAN + tailnet, `kassenbuch.<app_domain>` | ns `kassenbuch` |
 | [Supplement tracker](supplement-tracker.md) | household supplement plan and daily ticks | LAN + tailnet, `supplements.<app_domain>` | ns `supplement-tracker` |
 | [Glance](glance.md) | lab start page, release tracking | LAN + tailnet, `dash.<app_domain>` | ns `glance` |
