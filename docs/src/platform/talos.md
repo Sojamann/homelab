@@ -104,7 +104,8 @@ which the v1alpha1 patches in `cluster_talos.tf` collide with. Raise it only
 together with rewriting the patches.
 
 **Cilium.** Helm release in the cluster layer. Its values are hashed into a
-pod annotation so a values-only change actually rolls the pods.
+pod annotation so a values-only change actually rolls the pods. Hubble relay
+is on: [Hubble](../networking.md#hubble).
 
 ## Gotchas
 

@@ -85,6 +85,10 @@ locals {
     operator = { replicas = 1 }
 
     ipam = { mode = "kubernetes" }
+
+    # The agent-side Hubble is on by chart default; the relay is what makes
+    # flows from every node readable through one endpoint. No UI, no metrics.
+    hubble = { relay = { enabled = true } }
   }
 }
 

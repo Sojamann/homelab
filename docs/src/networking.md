@@ -222,8 +222,22 @@ Postgres, an OIDC app Pocket ID). Today: [ExcaliDash](workloads/excalidash.md#wh
 - Kubelet probes come from the host and are allowed regardless. Browser-side
   fetches (fonts, CDNs) never touch pod egress.
 
-Dropped flows: `hubble observe -n <ns> --verdict DROPPED`, where Hubble is
-on. The VLAN-level rules are separate: [Firewall intent](#firewall).
+Dropped flows: `hubble observe -n <ns> --verdict DROPPED`, see
+[Hubble](#hubble). The VLAN-level rules are separate:
+[Firewall intent](#firewall).
+
+### Hubble {#hubble}
+
+Agent-side Hubble is on (chart default) and the relay is enabled in
+`cluster_cilium.tf` (`hubble.relay`), so one endpoint serves flows from every
+node. No UI, no flow metrics. The `hubble` CLI is a mise tool. The relay has
+no external address; port-forward it (kept open in one shell):
+
+```sh
+kubectl -n kube-system port-forward svc/hubble-relay 4245:80
+hubble observe --server localhost:4245 --last 20
+hubble observe --server localhost:4245 -n <ns> --verdict DROPPED
+```
 
 ## Tailscale {#tailscale}
 
