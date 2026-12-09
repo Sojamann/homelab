@@ -19,6 +19,15 @@ Namespace `supplement-tracker`, one Deployment, Flux Kustomization
 [Zot](../platform/zot.md).
 Wiring: [Build guide: Supplement tracker](../build/flux/docs/supplement-tracker.md).
 
+**Network policy.** One `CiliumNetworkPolicy`:
+
+| In | Out |
+|--|--|
+| Gateway (`ingress` entity) on 3000 | kube-dns 53 |
+
+Nothing else: no SSO, no internet, no LAN. Background:
+[Networking, *App network policies*](../networking.md#app-network-policies).
+
 ## Data
 
 One `bulk` PVC, `supplement-tracker-data` (1Gi, a label -- NFS directory, not

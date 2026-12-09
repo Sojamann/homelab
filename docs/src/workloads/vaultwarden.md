@@ -21,6 +21,18 @@ upstream: [Bitwarden help](https://bitwarden.com/help/).
 Namespace `vaultwarden`, one Deployment, Flux Kustomization `vaultwarden`.
 Wiring: [Build guide: Vaultwarden](../build/flux/docs/vaultwarden.md).
 
+**Network policy.** One `CiliumNetworkPolicy`:
+
+| In | Out |
+|--|--|
+| Gateway (`ingress` entity) on 8080 | kube-dns 53 |
+
+No server egress. Icons are loaded by the browser from DuckDuckGo
+(`ICON_SERVICE=duckduckgo`), so DuckDuckGo sees the domains of vault items;
+accepted. The update check on `/admin` does not work; Renovate covers
+updates. No SMTP or push relay is configured. Background:
+[Networking, *App network policies*](../networking.md#app-network-policies).
+
 ## Data
 
 One `fast` PVC, `vaultwarden-data` (1Gi), mounted at `/data`:

@@ -19,6 +19,15 @@ Namespace `kassenbuch`, one Deployment, Flux Kustomization `kassenbuch`.
 Image `registry.<app_domain>/kassenbuch` from [Zot](../platform/zot.md).
 Wiring: [Build guide: Kassenbuch](../build/flux/docs/kassenbuch.md).
 
+**Network policy.** One `CiliumNetworkPolicy`:
+
+| In | Out |
+|--|--|
+| Gateway (`ingress` entity) on 3000 | kube-dns 53 |
+
+Nothing else: no SSO, no internet, no LAN. Background:
+[Networking, *App network policies*](../networking.md#app-network-policies).
+
 ## Data
 
 One `bulk` PVC, `kassenbuch-data` (10Gi, a label -- NFS directory, not
