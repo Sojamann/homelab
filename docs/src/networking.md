@@ -126,6 +126,7 @@ Gateway API `Gateway` (`lab`, namespace `gateway`) on `10.212.4.200`:
 | `kassenbuch` | [Kassenbuch](workloads/kassenbuch.md) |
 | `supplements` | [Supplement tracker](workloads/supplement-tracker.md) |
 | `ledger` | [Household ledger](workloads/household-ledger.md) |
+| `git` | [Forgejo](workloads/forgejo.md) |
 | `dash` | [Glance](workloads/glance.md) |
 | `login` | [Pocket ID](platform/pocket-id.md) |
 | `bao` | [OpenBao](platform/openbao.md) |
@@ -189,7 +190,8 @@ an app may ship a `CiliumNetworkPolicy` in `flux/apps/<app>/networkpolicy.yaml`:
 an explicit allow-list per pod, for ingress and egress. Per app, not a
 cluster-wide tier, because what an app needs differs (a CNPG app needs its
 Postgres, an OIDC app Pocket ID). Today: [ExcaliDash](workloads/excalidash.md#where-it-runs),
-[Household ledger](workloads/household-ledger.md#where-it-runs).
+[Household ledger](workloads/household-ledger.md#where-it-runs),
+[Forgejo](workloads/forgejo.md#where-it-runs).
 
 - **Selecting a pod makes it default-deny** in each direction the policy
   covers (`enableDefaultDeny`, Cilium's default, set explicitly to say so).
@@ -213,6 +215,10 @@ Postgres, an OIDC app Pocket ID). Today: [ExcaliDash](workloads/excalidash.md#wh
   reserved:world ... verdict Denied`, which names neither real peer. Found on
   ExcaliDash's first deploy; upstream:
   [cilium#47617](https://github.com/cilium/cilium/issues/47617).
+- **Internet egress is by name, `toFQDNs`** (Forgejo: `github.com:443`). It
+  only works if the same policy sends DNS through Cilium's DNS proxy, a
+  `rules: dns` entry on the kube-dns egress rule; without it the name never
+  resolves to an allowed address and connections hang.
 - Kubelet probes come from the host and are allowed regardless. Browser-side
   fetches (fonts, CDNs) never touch pod egress.
 

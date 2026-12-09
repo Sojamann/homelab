@@ -191,3 +191,14 @@ variable "tailscale_operator_client_secret" {
   type        = string
   sensitive   = true
 }
+
+variable "forgejo_oidc_client_id" {
+  description = "Forgejo's client id in Pocket ID"
+  type        = string
+}
+
+variable "forgejo_oidc_client_secret" {
+  description = "Forgejo's client secret in Pocket ID -- shown once, at registration"
+  type        = string
+  sensitive   = true
+}

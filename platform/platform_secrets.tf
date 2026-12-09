@@ -286,6 +286,39 @@ resource "vault_kv_secret_v2" "household_ledger" {
 }
 
 ####################################
+#             FORGEJO              #
+####################################
+
+# Break-glass user `breakglass`; everyone else signs in through Pocket ID.
+# Read the password with
+# `kubectl -n forgejo get secret forgejo -o jsonpath='{.data.ADMIN_PASSWORD}' | base64 -d`.
+resource "random_password" "forgejo_admin" {
+  length  = 32
+  special = false
+}
+
+# SECRET_KEY encrypts secrets Forgejo stores (2FA, the auth source's client
+# secret): replacing it makes them unreadable. Never taint.
+resource "random_password" "forgejo_secret_key" {
+  length  = 64
+  special = false
+}
+
+resource "vault_kv_secret_v2" "forgejo" {
+  mount = vault_mount.kv.path
+  name  = "forgejo/app"
+
+  delete_all_versions = true
+
+  data_json = jsonencode({
+    admin-password     = random_password.forgejo_admin.result
+    secret-key         = random_password.forgejo_secret_key.result
+    oidc-client-id     = var.forgejo_oidc_client_id
+    oidc-client-secret = var.forgejo_oidc_client_secret
+  })
+}
+
+####################################
 #            TAILSCALE             #
 ####################################
 
