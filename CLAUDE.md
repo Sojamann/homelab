@@ -19,3 +19,12 @@
   - vault keys, `secrets/` layout -> `access.md`, `conventions.md`
   - Renovate config, upgrade steps -> `maintenance.md`
 - `mise run docs build` must pass (zero broken links)
+
+## Agent workflow
+- Git: subagents work in a worktree and init only the `flux` submodule; the main session fast-forwards or cherry-picks into local `main` of homelab and `flux/`. No PRs, never push: Robin pushes, homelab-apps first. Push = deploy (Flux).
+- Agents never initialise, read or change the `secrets` submodule.
+- No tracker references in commit messages or files.
+- Main checkout: commits touching `flux/` go through `mise run save`. Worktree: commit by hand.
+- Checks: `mise run docs build` (0 errors); manifests via `kubectl kustomize` + `kubectl apply --dry-run=server`.
+- Unattended: drafting, dry-runs, read-only kubectl/hubble/flux. Everything that changes the cluster (apply, exec, debug, reconcile, suspend) needs Robin's go per action.
+- A new app ships its CiliumNetworkPolicy in the same change; see `docs/decisions/0001-app-network-policies.md`.
