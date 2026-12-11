@@ -31,10 +31,11 @@ Wiring: [Build guide: Memos](../build/flux/docs/memos.md).
 |--|--|
 | Gateway (`ingress` entity) on 5230 | kube-dns 53 |
 | | Pocket ID pod on 1411 (SSO) |
+| | internet on 80/443, except `10/8`, `172.16/12`, `192.168/16`, `100.64/10` |
 
-No internet. Link-preview cards (on by default, a per-device setting) are
-fetched by the server from any host, so they fail and links show plain.
-Webhooks and AI are not configured; either would need its host added.
+The internet rule is for link-preview cards (on by default, a per-device
+setting): the server fetches each linked page from any site. The LAN, the
+NAS, other apps and OpenBao stay closed. Webhooks and AI are not configured.
 Background: [Networking, *App network policies*](../networking.md#app-network-policies).
 
 ## Data
