@@ -184,12 +184,45 @@ through it.
 
 ## App network policies {#app-network-policies}
 
-Inside the cluster everything may talk to everything, except where an app
-brings its own policy. Third-party apps are less trusted than core infra, so
-an app may ship a `CiliumNetworkPolicy` in `flux/apps/<app>/networkpolicy.yaml`:
-an explicit allow-list per pod, for ingress and egress. Per app, not a
-cluster-wide tier, because what an app needs differs (a CNPG app needs its
-Postgres, an OIDC app Pocket ID). Today: [ExcaliDash](workloads/excalidash.md#where-it-runs),
+Third-party apps are less trusted than core infra, so the apps tier is
+fail-closed: a pod in an app namespace can do nothing its own app's policy
+doesn't allow, and can never reach the LAN. Infrastructure namespaces stay
+allow-all unless a component ships its own policy.
+
+Two layers:
+
+- **The baseline**, `flux/infrastructure/configs/network/apps-baseline.yaml`:
+  one `CiliumClusterwideNetworkPolicy` selecting every pod in a namespace
+  labelled `lab.network/default-deny: "true"`. Default-deny ingress and
+  egress, no allow rules -- not even DNS -- plus the LAN deny below.
+- **The app's policy**, a `CiliumNetworkPolicy` in
+  `flux/apps/<app>/networkpolicy.yaml`: the allow-list, per pod, both ways.
+  Per app because what an app needs differs (a CNPG app needs its Postgres,
+  an OIDC app Pocket ID); it comes and goes with the app.
+
+**The label.** `flux/apps/kustomization.yaml` patches every app's Flux
+Kustomization with `spec.commonMetadata.labels`, so everything an app
+delivers -- its Namespace included -- carries `lab.network/default-deny`. A
+new app is under the baseline without anyone remembering. Never set it on
+infrastructure, platform, `kube-system`, CSI, Flux, OpenBao or ESO
+namespaces. Check: `kubectl get ns -L lab.network/default-deny`.
+
+**The baseline lives in infrastructure-configs, not the apps tier,** so
+pruning an app -- or the whole `apps` Kustomization -- can never take it
+along, and it is in place before any app pod starts.
+
+**The LAN deny.** The baseline's `egressDeny` covers 10/8, 172.16/12,
+192.168/16 and 100.64/10 (the tailnet). Deny beats allow in every policy, so
+an app policy can't open the NAS, Proxmox or the router, however it is
+written. A legitimate LAN need becomes an explicit carve-out in the
+baseline, visible and deliberate. Pod CIDR (10.244/16), the node and
+kube-apiserver (10.212.4.10) and the Gateway VIP (10.212.4.200) all sit
+inside 10/8 but are untouched: Cilium's CIDR rules never match pods or
+nodes while `policy-cidr-match-mode` is unset, the apiserver is the
+`kube-apiserver` entity, and Gateway traffic is checked against the route's
+backend pod (below). The tailscale egress proxy DHS dials is a pod too.
+
+Apps with a policy: [ExcaliDash](workloads/excalidash.md#where-it-runs),
 [Household ledger](workloads/household-ledger.md#where-it-runs),
 [Forgejo](workloads/forgejo.md#where-it-runs),
 [Glance](workloads/glance.md#where-it-runs),
@@ -207,7 +240,10 @@ components carry one too, on their pod only:
 
 - **Selecting a pod makes it default-deny** in each direction the policy
   covers (`enableDefaultDeny`, Cilium's default, set explicitly to say so).
-  Pods no policy selects stay allow-all.
+  Outside app namespaces, pods no policy selects stay allow-all.
+- **Every pod in an app namespace needs an app policy selecting it** --
+  CronJob and CNPG pods included (CNPG's instance and job pods carry
+  `cnpg.io/cluster: <name>`). One that isn't is cut off by the baseline.
 - **Stateful.** Replies to an allowed connection pass; denying egress stops
   only connections the pod opens itself.
 - **The Gateway is the `ingress` entity.** Cilium's Gateway API is Envoy
@@ -231,6 +267,11 @@ components carry one too, on their pod only:
   only works if the same policy sends DNS through Cilium's DNS proxy, a
   `rules: dns` entry on the kube-dns egress rule; without it the name never
   resolves to an allowed address and connections hang.
+- **Open internet, only for apps that fetch any host** (Mealie's recipe
+  import, Memos' link previews): `toCIDRSet` `0.0.0.0/0` with 10/8,
+  172.16/12, 192.168/16 and 100.64/10 in `except`, on 443 (80 only if
+  needed). Never `toEntities: [world]` -- it includes the LAN. The baseline
+  would still block the LAN, but the policy should say what it means.
 - Kubelet probes come from the host and are allowed regardless. Browser-side
   fetches (fonts, CDNs) never touch pod egress.
 
