@@ -195,6 +195,8 @@ Postgres, an OIDC app Pocket ID). Today: [ExcaliDash](workloads/excalidash.md#wh
 [Glance](workloads/glance.md#where-it-runs),
 [DHS](workloads/dhs.md#where-it-runs),
 [Kassenbuch](workloads/kassenbuch.md#where-it-runs),
+[Mealie](workloads/mealie.md#where-it-runs),
+[Memos](workloads/memos.md#where-it-runs),
 [Supplement tracker](workloads/supplement-tracker.md#where-it-runs),
 [Vaultwarden](workloads/vaultwarden.md#where-it-runs).
 

@@ -43,6 +43,20 @@ Lost admin rights (e.g. removed from `admins` by mistake):
 Namespace `mealie`, one Deployment, Flux Kustomization `mealie`.
 Wiring: [Build guide: Mealie](../build/flux/docs/mealie.md).
 
+**Network policy.** One `CiliumNetworkPolicy`:
+
+| In | Out |
+|--|--|
+| Gateway (`ingress` entity) on 9000 | kube-dns 53 |
+| | Pocket ID pod on 1411 (SSO) |
+| | internet on 80/443, except `10/8`, `172.16/12`, `192.168/16`, `100.64/10` |
+
+The internet rule is for recipe import by URL: Mealie fetches the page and
+its images from any site (and the latest-release check on *Admin -> About*
+reaches GitHub). The LAN, the NAS, other apps and OpenBao stay closed. A
+recipe site on a port other than 80/443 does not import.
+Background: [Networking, *App network policies*](../networking.md#app-network-policies).
+
 ## Data
 
 | Volume | What | Storage | State? |

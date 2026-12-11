@@ -25,6 +25,18 @@ upstream: [Memos docs](https://usememos.com/docs).
 Namespace `memos`, one Deployment, Flux Kustomization `memos`.
 Wiring: [Build guide: Memos](../build/flux/docs/memos.md).
 
+**Network policy.** One `CiliumNetworkPolicy`:
+
+| In | Out |
+|--|--|
+| Gateway (`ingress` entity) on 5230 | kube-dns 53 |
+| | Pocket ID pod on 1411 (SSO) |
+
+No internet. Link-preview cards (on by default, a per-device setting) are
+fetched by the server from any host, so they fail and links show plain.
+Webhooks and AI are not configured; either would need its host added.
+Background: [Networking, *App network policies*](../networking.md#app-network-policies).
+
 ## Data
 
 | Volume | What | Storage | State? |
