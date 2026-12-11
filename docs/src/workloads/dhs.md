@@ -20,6 +20,17 @@ The lab's side: namespace `dhs` (a dump CronJob, its PVC, the egress Service,
 a scrape config), Flux Kustomization `dhs`. Wiring:
 [Build guide: DHS](../build/flux/docs/dhs.md).
 
+**Network policy.** One `CiliumNetworkPolicy` over every pod in `dhs`
+(today only the dump job's):
+
+| In | Out |
+|--|--|
+| nothing | kube-dns 53; the tailscale egress proxy pod (ns `tailscale`, `tailscale.com/parent-resource: dhs`) on 5432 |
+
+The scrape is not affected: VMAgent reaches the proxy in `tailscale`
+directly, never this namespace. Background:
+[Networking, *App network policies*](../networking.md#app-network-policies).
+
 ### The box {#the-box}
 
 Not in this repo; done by hand:

@@ -192,6 +192,8 @@ cluster-wide tier, because what an app needs differs (a CNPG app needs its
 Postgres, an OIDC app Pocket ID). Today: [ExcaliDash](workloads/excalidash.md#where-it-runs),
 [Household ledger](workloads/household-ledger.md#where-it-runs),
 [Forgejo](workloads/forgejo.md#where-it-runs),
+[Glance](workloads/glance.md#where-it-runs),
+[DHS](workloads/dhs.md#where-it-runs),
 [Kassenbuch](workloads/kassenbuch.md#where-it-runs),
 [Supplement tracker](workloads/supplement-tracker.md#where-it-runs),
 [Vaultwarden](workloads/vaultwarden.md#where-it-runs).
