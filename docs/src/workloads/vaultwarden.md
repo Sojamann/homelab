@@ -43,12 +43,11 @@ One `fast` PVC, `vaultwarden-data` (1Gi), mounted at `/data`:
 | `rsa_key.pem` | signs login tokens; lost = every session logged out | **yes** |
 | `attachments/`, `sends/` | file attachments, Sends | **yes** -- only in the backup |
 | `config.json` | settings saved in `/admin`; overrides env | **yes** |
-| `icon_cache/` | website icons | no, refetched |
 
 Not state: the admin token hash (OpenBao, from `secrets/vault.yml` via
 tofu) and everything in the manifests.
 
-1Gi is plenty for the db and icons; attachments are what grows.
+1Gi is plenty for the db; attachments are what grows.
 `KubePersistentVolumeFillingUp` warns first. To grow, raise the request in
 `storage.yaml` -- `fast` allows expansion.
 
