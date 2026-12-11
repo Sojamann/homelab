@@ -25,6 +25,19 @@ so its Flux Kustomization is `infrastructure`; the backup is in
 `infrastructure/configs/pocket-id/`.
 Wiring: [Build guide: Pocket ID](../build/flux/docs/pocket-id.md).
 
+**Network policy.** One `CiliumNetworkPolicy` on the pod (no namespace
+default-deny: infrastructure):
+
+| In | Out |
+|--|--|
+| Gateway (`ingress` entity) on 1411 | kube-dns 53 |
+
+Every client comes through the Gateway, in-cluster apps too (an app's own
+policy needs egress to this pod on 1411 for that, see
+[Networking](../networking.md#app-network-policies)). Nothing outbound: no
+SMTP, no MaxMind key, analytics off. Setting up SMTP or GeoIP later needs an
+egress rule here.
+
 ## Data
 
 One `fast` PVC, `pocket-id-state` (1Gi), at `/app/data`: `pocket-id.db`

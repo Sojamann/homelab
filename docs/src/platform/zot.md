@@ -28,6 +28,18 @@ HTTPRoute with `timeout 0s`. Config in `config.json` beside it, in
 `flux/infrastructure/controllers/zot/`; Flux Kustomization `infrastructure`.
 Wiring: [Build guide: Zot](../build/flux/docs/zot.md).
 
+**Network policy.** One `CiliumNetworkPolicy` on the pod (no namespace
+default-deny: infrastructure):
+
+| In | Out |
+|--|--|
+| Gateway (`ingress` entity) on 5000 | kube-dns 53 |
+
+Pushes, the UI and the nodes' pulls all come through the Gateway. Nothing
+outbound: no sync extension, no metrics extension. Enabling either needs a
+rule here (sync: the upstream by `toFQDNs`; metrics: ingress from VMAgent).
+Background: [Networking](../networking.md#app-network-policies).
+
 ## Data
 
 PVC `zot-data`, `bulk` (RWX, on the mirror), at `/var/lib/registry`. The 20Gi
