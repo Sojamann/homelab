@@ -36,6 +36,20 @@ Namespace `immich`: Deployments `immich-server`, `immich-machine-learning`
 `immich-db` (Postgres + VectorChord). Flux Kustomization `immich`. Wiring:
 [Build guide: Immich](../build/flux/docs/immich.md).
 
+**Network policy.** One `CiliumNetworkPolicy` per pod role:
+
+| Pod | In | Out |
+|--|--|--|
+| `immich-server` | Gateway (`ingress` entity) on 2283 | kube-dns 53; Pocket ID pod 1411; db 5432, valkey 6379, ML 3003 |
+| `immich-machine-learning` | server on 3003 | kube-dns 53; `huggingface.co`, `**.huggingface.co`, `**.hf.co` on 443 (model downloads) |
+| `immich-valkey` | server on 6379 | nothing |
+| `immich-db` (CNPG) | server on 5432; CNPG operator on 8000, 5432 | API server 6443 |
+
+No server internet: the version check is off and map tiles load in the
+browser. The NFS mount is the node's, not the pod's. A second db instance
+would need 5432/8000 between instances. Background:
+[Networking, *App network policies*](../networking.md#app-network-policies).
+
 ## Data
 
 | Volume | What | Storage | State? |

@@ -198,7 +198,9 @@ Postgres, an OIDC app Pocket ID). Today: [ExcaliDash](workloads/excalidash.md#wh
 [Mealie](workloads/mealie.md#where-it-runs),
 [Memos](workloads/memos.md#where-it-runs),
 [Supplement tracker](workloads/supplement-tracker.md#where-it-runs),
-[Vaultwarden](workloads/vaultwarden.md#where-it-runs).
+[Vaultwarden](workloads/vaultwarden.md#where-it-runs),
+[Immich](workloads/immich.md#where-it-runs),
+[Nextcloud](workloads/nextcloud.md#where-it-runs).
 
 - **Selecting a pod makes it default-deny** in each direction the policy
   covers (`enableDefaultDeny`, Cilium's default, set explicitly to say so).

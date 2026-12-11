@@ -30,6 +30,20 @@ Namespace `nextcloud`: Deployment `nextcloud` (with a `cron` sidecar running
 background jobs every 5 minutes), CNPG `Cluster` `nextcloud-db`. Flux Kustomization `nextcloud`.
 Wiring: [Build guide: Nextcloud](../build/flux/docs/nextcloud.md).
 
+**Network policy.** One `CiliumNetworkPolicy` per pod role:
+
+| Pod | In | Out |
+|--|--|--|
+| `nextcloud` (+ `cron`) | Gateway (`ingress` entity) on 80 | kube-dns 53; Pocket ID pod 1411; itself on 80 (the overview's checks on `files.<app_domain>`); db 5432; `*.nextcloud.com`, `github.com`, `*.githubusercontent.com` on 443 |
+| `nextcloud-db` (CNPG) | server on 5432; CNPG operator on 8000, 5432 | API server 6443 |
+
+The internet names cover the app store and app updates (`apps.`), the update
+check (`updates.`), the internet check (`www.`) and the mobile push proxy
+(`push-notifications.`); app archives, `user_oidc` included, are GitHub
+release assets. An app hosted elsewhere fails to install until its host is
+added. Background:
+[Networking, *App network policies*](../networking.md#app-network-policies).
+
 ## Data
 
 | Volume | What | Storage | State? |
