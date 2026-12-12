@@ -38,7 +38,7 @@ graph LR
 ## Coverage {#coverage-matrix}
 
 - **`fast` + replica** ([ZFS](#zfs-snapshots)): Vaultwarden, Memos db,
-  Nextcloud db + html, Immich db, Mealie, ExcaliDash, Forgejo, DHS dump, Pocket ID, OpenBao, VMSingle,
+  Nextcloud db + html, Immich db, Mealie, ExcaliDash, DHS dump, Pocket ID, OpenBao, VMSingle,
   Alertmanager, VictoriaLogs
 - **`bulk`** ([ZFS](#zfs-snapshots)): Memos attachments, Nextcloud files,
   Immich photos,

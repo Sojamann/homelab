@@ -34,8 +34,6 @@ outstanding.
 - **ExcaliDash**'s backend and frontend bump together in one PR: one
   release, one tag. The backend's tag is in two lines (init container and
   main) -- see [ExcaliDash](workloads/excalidash.md#gotchas).
-- **Forgejo** stays on its LTS line; its tag is in two lines (init
-  container and main) -- see [Forgejo](workloads/forgejo.md#admin).
 - **Images in our own Zot registry** are skipped; `mise run image` pushes and
   bumps those (see [Zot](platform/zot.md)).
 
