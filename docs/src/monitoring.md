@@ -78,7 +78,6 @@ Kustomization `infrastructure`; rules and scrapes in
 | Garage | its admin `/metrics`, bearer `garage_metrics_token` | `garage` |
 | titan | node-exporter + pve-exporter (installed by machine-config), through `metrics-allow-proxmox` | `proxmox`, `pve` |
 | DHS box | node-exporter over the tailnet | `dhs` |
-| Forgejo | its `/metrics`, no token | `forgejo` |
 
 etcd, scheduler, controller-manager and kube-proxy are off: Talos binds them to
 `127.0.0.1` (and Cilium replaces kube-proxy), so they would be permanently
@@ -118,7 +117,6 @@ Lab rules, all labelled `origin: lab`:
 | `ProxmoxGuestDown` | warning | an onboot guest not running 10m | same |
 | `DhsDown` | critical | DHS box unreachable over the tailnet 5m | `apps/dhs/rules.yaml` |
 | `DhsDumpStale` | warning | no successful dump in 26h | same |
-| `ForgejoDown` | warning | Forgejo `/metrics` unreachable 10m | `apps/forgejo/rules.yaml` |
 | `VictoriaLogsDown` | warning | VictoriaLogs not scraped 10m | `infrastructure/configs/victoria-logs/` |
 | `VictoriaLogsRetentionShort` | warning | its PVC > 90% of the 16GiB cap for 1h: logs dropped before 30d | same |
 | `VlagentDropping` | warning | a collector dropped log blocks in the last hour | same |

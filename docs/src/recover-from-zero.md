@@ -89,12 +89,11 @@ side):
 
 | Order | PVC | Page | Note |
 |--|--|--|--|
-| 1 | `pocket-id-state` | [Pocket ID](platform/pocket-id.md) | first: SSO for Grafana, OpenBao, Proxmox, PBS, Memos, Mealie, Nextcloud, Immich, ExcaliDash, Household ledger, Forgejo. Its Kustomization is `infrastructure` -- suspending it pauses every controller |
+| 1 | `pocket-id-state` | [Pocket ID](platform/pocket-id.md) | first: SSO for Grafana, OpenBao, Proxmox, PBS, Memos, Mealie, Nextcloud, Immich, ExcaliDash, Household ledger. Its Kustomization is `infrastructure` -- suspending it pauses every controller |
 | 2 | `vaultwarden-data` | [Vaultwarden](workloads/vaultwarden.md) | |
 | 3 | `memos-data` | [Memos](workloads/memos.md) | the notes |
 | 4 | `mealie-data` | [Mealie](workloads/mealie.md) | the recipes |
 | 5 | `excalidash-data` | [ExcaliDash](workloads/excalidash.md) | the drawings |
-| 5 | `forgejo-data` | [Forgejo](workloads/forgejo.md) | issues and boards; the mirrors re-sync anyway |
 | 6 | `nextcloud-html`, `nextcloud-db-1` | [Nextcloud](workloads/nextcloud.md#backup--restore) | config.php's secret; then the files rescan |
 | 7 | `immich-db-1` | [Immich](workloads/immich.md#backup--restore) | albums, faces, every photo's path |
 | -- | `postgres-dump` | [DHS](workloads/dhs.md) | nothing to restore: a staging copy, its history stays in the old zvol's snapshots |
@@ -136,7 +135,7 @@ pvesm list pbs-s3 | tail                    # tonight's 23:00 run is there tomor
 - From the tailnet, away from home: `https://passwords.<app_domain>` loads
   ([Networking](networking.md#tailscale)).
 - Pocket ID login works on Grafana, OpenBao, Proxmox, PBS, Memos, Mealie,
-  Nextcloud, Immich, ExcaliDash, the household ledger and Forgejo.
+  Nextcloud, Immich, ExcaliDash and the household ledger.
 - `git status` and `git -C secrets status -sb` clean and pushed -- the new
   root token and any regenerated state are backed up.
 
