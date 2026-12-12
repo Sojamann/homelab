@@ -113,7 +113,9 @@ a lost `fast` pool. It is a non-raw send, re-encrypted under `slow`'s key:
 readable with only `slow` unlocked. Replication never restarts from scratch,
 so a rebuilt `fast` cannot wipe it. A replica outlives its PVC:
 retention only prunes datasets still on `fast`, so a deleted PVC's replica
-keeps its last snapshots indefinitely, restorable like any other. Remove it by hand once the app is gone for good (*Removing an app*).
+keeps its last snapshots indefinitely, restorable like any other, and so do
+its off-site copies. Remove both by hand once the app is gone for good
+(*Removing an app*).
 
 The copies are crash-consistent: SQLite and postgres recover from their
 journal/WAL like after a power cut. Anything that does not fsync can lose
@@ -214,6 +216,14 @@ for good:
 ```sh
 zfs list -H -o name,lab:pvc -r slow/fast-replica | grep '<ns>/'
 zfs destroy -r slow/fast-replica/pvc-<uuid>
+```
+
+Then its [off-site](#off-site) copies, from the lab checkout (prune repacks;
+B2 still holds the deleted data hidden until its 30-day lock ends):
+
+```sh
+mise run offsite snapshots --tag pvc=<ns>/<pvc> --compact
+mise run offsite forget --prune <snapshot-id>...  # by id: a tag alone is no policy
 ```
 
 ## PBS on Garage {#pbs}
@@ -397,8 +407,9 @@ daily -- most of every upload and of the locked storage. PBS's datastore (`slow/
 is rebuilt from tofu, and Home Assistant restores from its own backups,
 which are off-site. Time Machine: the Mac is the primary copy.
 
-**Retention.** restic keeps 30 dailies and 12 monthlies per path; a
-deleted PVC's copies age out with them. The bucket adds a floor: **Object
+**Retention.** restic keeps 30 dailies and 12 monthlies per path. It counts
+days that have a snapshot, not calendar days, so a deleted PVC's last copies
+never age out: forget them by hand (*Removing an app*). The bucket adds a floor: **Object
 Lock, Compliance, 30 days** on every upload, and a lifecycle rule deleting
 hidden versions after 30 days. Nothing -- a prune, the NAS's key, the B2
 account -- removes a version younger than 30 days. Anything uploaded is
