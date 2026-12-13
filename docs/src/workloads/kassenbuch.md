@@ -96,9 +96,11 @@ kubectl -n kassenbuch rollout restart deploy/kassenbuch   # env is read at start
 
 Then commit with `mise run save "kassenbuch: rotate password"`.
 
-**Updates.** The tag is pinned. A release is a `v*` tag in the app repo (CI
-pushes `<version>`) followed by a bump of `image:` in
-`apps/kassenbuch/server.yaml`. Migrations run on start, so a bump is not
+**Updates.** The tag is pinned. A release is a `v*` tag in the app repo,
+built locally by `mise run release` there, then pushed to zot and bumped in
+`apps/kassenbuch/server.yaml` by `mise run image kassenbuch <version>` here
+(steps: [Zot, *Releasing*](../platform/zot.md#admin)). CI builds no image.
+Deployment notes per version are in the app repo's `CHANGELOG.md`. Migrations run on start, so a bump is not
 undone by reverting the tag -- the way back is a
 [restore](#backup--restore). Zot allows anonymous pulls, so there is no pull
 secret.
