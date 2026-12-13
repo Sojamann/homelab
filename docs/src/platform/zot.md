@@ -110,6 +110,12 @@ no dry run. Rolling back further than 5 releases means re-pushing.
 - **One replica**: two instances GC-ing one directory would race.
 - **Envoy's 15s default** would cut off large layer uploads, hence the route
   timeout.
+- **Zot's own 60s default** read/write timeout covers the whole request, body
+  included, so a layer that takes over a minute to upload (or download) fails
+  with a 500 from zot and a 503 `connection termination` from the gateway,
+  which `crane` keeps retrying. Seen with 25-50MB layers over a tailnet path
+  through a DERP relay (~110KB/s). `config.json` sets `readTimeout` and
+  `writeTimeout` to `30m`. Still too slow: push from the LAN.
 
 ## What breaks without it
 
