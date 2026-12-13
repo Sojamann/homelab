@@ -208,7 +208,9 @@ zfs list -o name,used,avail,refer -r slow -d 2
 
 - **`reclaimPolicy: Delete` on both classes.** `kubectl delete pvc` destroys a
   `fast` zvol immediately, with its snapshots -- only `slow/fast-replica`
-  survives it. A deleted
+  survives it. The replica and the [off-site](backups.md#off-site) copies stay
+  behind as orphans until removed by hand:
+  [Removing an app](backups.md#zfs-snapshots). A deleted
   `bulk` directory survives in the `slow/k8s-csi` snapshots for 30 days.
 - **A recreated `bulk` PVC is a new, empty directory.** The old data stays in
   the old `pvc-<uuid>` directory (or its snapshots) and has to be copied over.

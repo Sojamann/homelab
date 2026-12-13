@@ -218,6 +218,19 @@ zfs list -H -o name,lab:pvc -r slow/fast-replica | grep '<ns>/'
 zfs destroy -r slow/fast-replica/pvc-<uuid>
 ```
 
+To find replicas whose PV is gone (any app), compare the NAS with the cluster:
+
+```sh
+# cluster
+kubectl get pv -o name | sed 's|.*/||' | sort > live-pv.txt
+# NAS shell: copy live-pv.txt over, then
+zfs list -H -o name -r -d 1 slow/fast-replica | sed 's|.*/||' | grep '^pvc-' | sort > replicas.txt
+comm -23 replicas.txt live-pv.txt   # pvc-* replicas with no live PV
+```
+
+Check each hit's `lab:pvc` (command above) before destroying: an
+intended undo copy of a just-deleted PVC shows up here too.
+
 Then its [off-site](#off-site) copies, from the lab checkout (prune repacks;
 B2 still holds the deleted data hidden until its 30-day lock ends):
 
