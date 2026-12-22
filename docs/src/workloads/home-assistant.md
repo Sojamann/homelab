@@ -9,9 +9,10 @@ lives in the VM, not in this repo. Using it is upstream:
 
 ## Access
 
-- **URL:** `http://ha.<lab_domain>:8123` -- straight to the VM, not through
-  the gateway, no TLS from the lab.
-- **Reachability:** LAN (Trusted) and tailnet: `group:family` gets tcp 8123
+- **URL:** `https://ha.<lab_domain>` -- straight to the VM, not through the
+  gateway. HA serves TLS itself on 443, with its own Let's Encrypt
+  certificate (see *Certificate* below); nothing listens on 8123.
+- **Reachability:** LAN (Trusted) and tailnet: `group:family` gets tcp 443
   on `10.212.2.161`, `group:admin` the whole Trusted route. Not public, and
   not reachable from the k8s VLAN.
   See [Networking](../networking.md).
@@ -64,7 +65,7 @@ Two routes, independent of each other:
 ```sh
 qm status 161          # on titan
 qm agent 161 ping      # the guest agent answers
-curl -s -o /dev/null -w '%{http_code}\n' http://ha.<lab_domain>:8123/
+curl -s -o /dev/null -w '%{http_code}\n' https://ha.<lab_domain>/
 ```
 
 Then log in: integrations load without errors, devices report state, a known
@@ -97,8 +98,18 @@ appliance (*Settings* -> *System* -> *Backups*). The share is reached as the
 NAS service account `ha-backup`. The encryption key's second copy is in the
 password managers.
 
+**Certificate.** HA's HTTP server (port 443, `/ssl/fullchain.pem`) is set in
+the UI and stored in `.storage/http`, not in `configuration.yaml`. The
+certificate comes from the *Let's Encrypt* app (DNS challenge via Cloudflare),
+which is one-shot: it renews only when started, and Core reads the file only at
+startup. The `certificate` package in the HA customizations repo starts the app
+every Monday at 04:00, restarts Core when the file got newer, and notifies when
+fewer than 14 days are left. By hand: `ha apps start core_letsencrypt`, check
+`ha apps logs core_letsencrypt`, then `ha core restart`. Check what is served:
+`echo | openssl s_client -connect ha.<lab_domain>:443 2>/dev/null | openssl x509 -noout -enddate`.
+
 **Metrics.** None: no scrape, and k8s cannot reach the VM. Adding one needs a
-narrow allow from k8s to tcp 8123 in `network/unifi_firewall.tf` (8123 is HA's
+narrow allow from k8s to tcp 443 in `network/unifi_firewall.tf` (443 is HA's
 whole API, so its own policy, not `exporter_ports`) and a token-guarded scrape
 of `/api/prometheus`. See [Monitoring](../monitoring.md).
 
@@ -109,6 +120,9 @@ of `/api/prometheus`. See [Monitoring](../monitoring.md).
 - **No cloud-init drive, on purpose.** It would be a place to write an address
   the guest never uses.
 - **The upstream image has no checksum**, so the download is not verified.
+- **An expired certificate looks like an outage.** The VM, network and Core
+  stay healthy, but the app and browsers refuse to connect. Check the expiry
+  first (see *Certificate*); a reboot does not help.
 - **Without the HA backup encryption key, the HA backups are unreadable.**
 - **Restoring from PBS loses up to a day**; an HA backup may be older or
   newer than the PBS one -- compare dates before picking.

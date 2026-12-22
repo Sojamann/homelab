@@ -319,7 +319,7 @@ tag for what it runs (its own holes).
 | `group:admin` | both routes, exit node, `tag:public` | all |
 | `group:family` | `lab-dns` `10.212.2.1` | tcp/udp 53 |
 | `group:family` | `lab-ingress` `10.212.4.200` | tcp 80, 443; udp 443 |
-| `group:family` | `home-assistant` `10.212.2.161` | tcp 8123 |
+| `group:family` | `home-assistant` `10.212.2.161` | tcp 443 |
 | `group:family` | exit node | all |
 | `tag:k8s` | `tag:public` | tcp 9100 |
 | `tag:k8s` | `tag:dhs` | tcp 5432 |
@@ -333,7 +333,7 @@ flowchart LR
   admin[group:admin] -->|all| routes[Trusted + k8s routes]
   admin -->|all| public[tag:public]
   admin & family[group:family] --> exit[exit node]
-  family -->|53 / 80,443 / 8123| front[dns, ingress, home assistant]
+  family -->|53 / 80,443 / 443| front[dns, ingress, home assistant]
   k8s[tag:k8s] -->|9100| public
   k8s -->|5432| dhs[tag:dhs]
   public -.-|same box| dhs

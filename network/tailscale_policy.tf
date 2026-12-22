@@ -70,7 +70,7 @@ resource "tailscale_acl" "this" {
       # name resolves.
       { src = ["group:family"], dst = ["lab-dns"], ip = ["tcp:53", "udp:53"] },
       { src = ["group:family"], dst = ["lab-ingress"], ip = ["tcp:80", "tcp:443", "udp:443"] },
-      { src = ["group:family"], dst = ["home-assistant"], ip = ["tcp:8123"] },
+      { src = ["group:family"], dst = ["home-assistant"], ip = ["tcp:443"] },
       { src = ["group:family"], dst = ["autogroup:internet"], ip = ["*"] },
 
       # Pull, never push: the cluster scrapes and dumps, a public box opens
