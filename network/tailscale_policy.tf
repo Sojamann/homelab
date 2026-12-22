@@ -66,6 +66,9 @@ resource "tailscale_acl" "this" {
       { src = ["group:admin"], dst = ["autogroup:internet"], ip = ["*"] },
       { src = ["group:admin"], dst = ["tag:public"], ip = ["*"] },
 
+      # Rex (terminal multiplexer) between an admin's own devices.
+      { src = ["group:admin"], dst = ["autogroup:self"], ip = ["tcp:7297"] },
+
       # The lab's front door only. Split DNS needs the resolver, or no `app.`
       # name resolves.
       { src = ["group:family"], dst = ["lab-dns"], ip = ["tcp:53", "udp:53"] },
