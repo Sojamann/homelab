@@ -249,6 +249,13 @@ deduplicated, per-VM and per-file restore. Built in
 [Proxmox Backup Server](platform/pbs.md). PBS skips itself (it cannot restore
 itself, and would back up its own chunk store), so its config is not backed up.
 
+**Fleecing stays on.** In snapshot mode a guest's write to a block not yet
+backed up waits until the old block is saved. Without fleecing that means
+until PBS has it, so a busy `slow` pool stalls the guest's disk: etcd times out
+and the Kubernetes API goes down shortly after 23:00. Fleecing saves the old
+blocks to titan's `local` first; it needs free space there for whatever the
+guests overwrite during the backup. A bandwidth limit is no substitute.
+
 **Not client-side encrypted**: `pbs-s3` has no encryption key. Anyone with
 the Garage key reads every VM disk.
 
@@ -257,7 +264,7 @@ expensive one. PVE's job keeps all; pruning is PBS's alone.
 
 | Job | Where | Schedule |
 |--|--|--|
-| Backup | PVE *Datacenter* -> *Backup*, snapshot mode, exclude 162 | `23:00` daily |
+| Backup | PVE *Datacenter* -> *Backup*, snapshot mode, fleecing on `local`, exclude 162 | `23:00` daily |
 | Prune | PBS datastore | `04:00` daily: last 3, d7 w4 m6 |
 | GC | PBS datastore | `sun 05:00` |
 | Verify | PBS datastore | `sat 22:00`, skip verified |
