@@ -35,7 +35,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.13
+          version: 2026.12.15
           install_args: github:rust-lang/mdBook github:badboy/mdbook-mermaid lychee jq
 
       - run: mise run docs build
