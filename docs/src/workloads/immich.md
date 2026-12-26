@@ -56,6 +56,7 @@ would need 5432/8000 between instances. Background:
 |--|--|--|--|
 | `immich-data` -> `/data` | `library/` originals, `upload/`, `profile/`; `thumbs/`, `encoded-video/` | static PV on `slow/k8s-csi/immich`, `Retain` | **yes** -- thumbs and video regenerate |
 | `immich-db-1` (CNPG) | users, albums, faces, search vectors, every asset's path | `fast`, 5Gi | **yes** |
+| `cache` -> `/cache` | re-downloadable data (upstream, from v4) | `emptyDir`, 5Gi cap | no |
 
 `immich-data` is made by hand: `slow/k8s-csi/immich`, owned by uid 1000 --
 see [machines/truenas.md](../build/machines/truenas.md). The 500Gi capacity is
@@ -70,7 +71,7 @@ checksum. Their snapshots are seconds apart, not atomic, so a restore can
 leave a handful of untracked or missing files.
 
 Not state: the Pocket ID client (OpenBao), the config file (git), Valkey's
-queue, the ML model cache.
+queue, the ML model cache, the server's `/cache`.
 
 ## Backup & restore
 

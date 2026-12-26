@@ -105,6 +105,10 @@ expansion allowed. Every driver action is an API call -- no ssh to the NAS.
 - **Credential**: `truenas_api_key`, bound to a dedicated `democratic-csi` NAS
   user with `FULL_ADMIN` -- the only role TrueNAS lets through its REST API.
   No expiry; an expired or revoked key shows as PVCs stuck `Pending`.
+- **Driver image** pinned with `democratic_csi_image_tag`; the chart's default,
+  `latest`, would pull a new driver on any pod restart. A driver release and a
+  TrueNAS version have to match -- see
+  [TrueNAS updates](platform/truenas.md#updates).
 - **Port id** `truenas_nvmeof_port_id` in `platform/platform_democratic_csi.tf`
   is a fact from the NAS: the driver attaches to existing ports, it does not
   create them.

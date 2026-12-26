@@ -125,8 +125,9 @@ Building PBS. How it works, schedules and restores:
 5. **Storage entry.** *Datacenter* -> *Storage* -> *Add* -> *Proxmox Backup
    Server*, once for the whole cluster, namespace `lab`. Create the namespace
    first (*Content* -> *Add Namespace*): the token can't.
-6. **Job.** *Datacenter* -> *Backup*, mode *snapshot*, notify on failure,
-   fleecing on if guest disks sit on slow storage.
+6. **Job.** *Datacenter* -> *Backup*, mode *snapshot*, notify on failure.
+   *Advanced*: fleecing on, storage `local` --
+   [why](../docs/src/backups.md#pbs).
    **Exclude VM 162 from the job**: it cannot restore itself, and it would be
    backing up its own chunk store.
 7. **Pocket ID login.** In Pocket ID, add client `pbs`: confidential, PKCE

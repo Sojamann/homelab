@@ -117,6 +117,6 @@ output "home_assistant" {
     vm_id = proxmox_virtual_environment_vm.home_assistant.vm_id
     ip    = local.home_assistant_ip
     fqdn  = unifi_dns_record.home_assistant.name
-    url   = "http://${unifi_dns_record.home_assistant.name}:8123"
+    url   = "https://${unifi_dns_record.home_assistant.name}"
   }
 }

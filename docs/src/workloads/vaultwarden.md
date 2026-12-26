@@ -12,7 +12,8 @@ upstream: [Bitwarden help](https://bitwarden.com/help/).
   client (*self-hosted*).
 - **Reachability:** LAN and tailnet, like everything behind the gateway. Not
   public. See [Networking](../networking.md).
-- **Login:** email + master password, then a passkey as 2FA. No SSO.
+- **Login:** a login passkey (web vault, Chrome/Edge/Opera extensions), or
+  email + master password, then a passkey as 2FA. No SSO.
 - **Admin:** `https://passwords.<app_domain>/admin`, with the admin token
   (plaintext in the password managers -- see [Admin token](#admin-token)).
 
@@ -92,6 +93,10 @@ mail goes out; tell them to register at the login page with exactly that
 address. They set a master password and enroll a passkey as 2FA: *Settings*
 -> *Security* -> *Two-step login* -> *FIDO2 WebAuthn*.
 
+**Login passkey** (optional): added in the web vault, separate from the 2FA
+one. It unlocks the vault too if it supports PRF; otherwise the master
+password is still needed. Don't keep it only in Vaultwarden itself.
+
 **The master password is the vault's encryption key.** Forgotten, that vault
 is gone: `/admin` can delete the account, never open it. Lost 2FA: the
 user's recovery code, or `/admin` -> *Users* -> *Remove all 2FA*.
@@ -135,8 +140,8 @@ bump is not undone by reverting the tag -- the way back is a
 ## Gotchas
 
 - **`DOMAIN` is load-bearing.** WebAuthn credentials are bound to
-  `https://passwords.<app_domain>`; changing it orphans every user's passkey
-  2FA.
+  `https://passwords.<app_domain>`; changing it orphans every user's
+  passkeys, login and 2FA.
 - **Settings saved in `/admin` win over env.** They land in
   `/data/config.json`; changing the same setting in `server.yaml` then does
   nothing. Remove it from `config.json` (or reset it in `/admin`) first.

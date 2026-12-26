@@ -73,7 +73,8 @@ its UI).
 
 ### NAS {#nas}
 
-- check for updates
+- check for updates, minor ones only for now
+  ([TrueNAS updates](platform/truenas.md#updates))
 - check on storage health (scrub + SMART results -- SMART tests are not set up
   yet, see [Storage](storage.md#admin))
 - check on growth of datasets (`NasPoolFull` warns at 80%)

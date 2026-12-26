@@ -3,6 +3,11 @@ locals {
   # renovate: datasource=helm depName=democratic-csi registryUrl=https://democratic-csi.github.io/charts/
   democratic_csi_version = "0.15.1" # chart; appVersion 1.0
 
+  # The chart defaults to `latest`. Before a bump, check which TrueNAS versions
+  # it supports: docs/src/platform/truenas.md, Updates.
+  # renovate: datasource=docker depName=ghcr.io/democratic-csi/democratic-csi
+  democratic_csi_image_tag = "v1.9.5"
+
   # Both are the NAS's second interface, in the k8s network, so neither path
   # crosses the router. `nas-k8s` is the same box as `nas`.
   #
@@ -71,6 +76,11 @@ resource "helm_release" "democratic_csi" {
     controller = {
       # One node. Raise alongside the second control plane.
       replicaCount = 1
+      driver       = { image = { tag = local.democratic_csi_image_tag } }
+    }
+
+    node = {
+      driver = { image = { tag = local.democratic_csi_image_tag } }
     }
 
     driver = {

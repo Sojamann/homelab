@@ -129,12 +129,41 @@ cannot see pool size. SMART is not exported. Alerts: `NasDown`,
 `NasPoolNotOnline`, `NasPoolFull` (>80%), `GarageDown`. See
 [Monitoring](../monitoring.md).
 
-**Updates.** TrueNAS: by hand in the UI. Apps: Renovate bumps the tag in the
+**Updates.** TrueNAS: by hand in the UI, see
+[TrueNAS updates](#updates). Apps: Renovate bumps the tag in the
 compose file; then edit the app in TrueNAS and set the new tag -- nothing
 applies it. See [Maintenance](../maintenance.md).
 
 **Health.** Scrub tasks weekly with a 30-day threshold, both pools. SMART tests
 are **not set up**.
+
+## TrueNAS updates {#updates}
+
+**Update profile: General.** *Mission Critical* is meant for Enterprise
+systems and gets fixes later; *Early Adopter* offers a new major version right
+after its release. Current version per profile:
+[Software Status](https://www.truenas.com/docs/software-status/).
+
+**Stay on 25.10: do not update to 27 yet**, even when the UI offers it.
+TrueNAS 27 [removes the REST API](https://www.truenas.com/docs/scale/27/gettingstarted/versionnotes/),
+and democratic-csi 1.9.x talks to nothing else: creating, resizing and
+deleting `fast` volumes would fail, and mounting them may too. Its WebSocket
+rewrite (upstream branch `next`) has no release and needs TrueNAS 26 or later,
+so no driver version works on both 25.10 and 27.
+[Upstream issue](https://github.com/democratic-csi/democratic-csi/issues/509).
+
+Update once all of these hold:
+
+- democratic-csi has a release that supports 27, with NVMe-oF
+- 27 is what the General profile recommends
+- the NAS is on the latest 25.10 release
+
+NAS and driver then change in the same maintenance window. Do not run
+`zpool upgrade` until it has proven itself: the old boot environment may not
+import an upgraded pool, which is the way back.
+
+**The built-in S3 is no reason to hurry.** In 27 it is Early Access, with
+versioning and Object Lock behind a paid licence. Garage stays.
 
 ## Replacing a drive {#replace-drive}
 

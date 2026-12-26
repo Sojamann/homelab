@@ -309,17 +309,19 @@ picked in the client.
 | exit node | `tag:lab-router`, auto-approved; off until a client picks it |
 | DNS | MagicDNS on; split DNS sends `<lab_domain>` and `<app_domain>` to `10.212.2.1` |
 
-People are groups, machines are tags. Personal devices stay untagged and are
-never a grant destination, so nothing on the tailnet can open a connection to
-one. A public box carries `tag:public` (risk class, shared baseline) plus a
+People are groups, machines are tags. Personal devices stay untagged. The
+only grant to one is Rex (terminal multiplexer, tcp 7297), from the same
+admin's own devices (`autogroup:self`); nothing else on the tailnet can open a
+connection to one. A public box carries `tag:public` (risk class, shared baseline) plus a
 tag for what it runs (its own holes).
 
 | Source | Destination | Ports |
 |--|--|--|
 | `group:admin` | both routes, exit node, `tag:public` | all |
+| `group:admin` | own devices (`autogroup:self`) | tcp 7297 (Rex) |
 | `group:family` | `lab-dns` `10.212.2.1` | tcp/udp 53 |
 | `group:family` | `lab-ingress` `10.212.4.200` | tcp 80, 443; udp 443 |
-| `group:family` | `home-assistant` `10.212.2.161` | tcp 8123 |
+| `group:family` | `home-assistant` `10.212.2.161` | tcp 443 |
 | `group:family` | exit node | all |
 | `tag:k8s` | `tag:public` | tcp 9100 |
 | `tag:k8s` | `tag:dhs` | tcp 5432 |
@@ -332,8 +334,9 @@ empty until someone joins. Nothing originates from `tag:public`, `tag:dhs` or
 flowchart LR
   admin[group:admin] -->|all| routes[Trusted + k8s routes]
   admin -->|all| public[tag:public]
+  admin -->|7297| self[own devices]
   admin & family[group:family] --> exit[exit node]
-  family -->|53 / 80,443 / 8123| front[dns, ingress, home assistant]
+  family -->|53 / 80,443 / 443| front[dns, ingress, home assistant]
   k8s[tag:k8s] -->|9100| public
   k8s -->|5432| dhs[tag:dhs]
   public -.-|same box| dhs
