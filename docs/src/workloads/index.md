@@ -15,6 +15,7 @@ gateway: LAN and tailnet only, never public (see
 | [Household ledger](household-ledger.md) | shared household expenses and balances | LAN + tailnet, `ledger.<app_domain>` | ns `household-ledger` |
 | [Kassenbuch](kassenbuch.md) | the Verein's cash book | LAN + tailnet, `kassenbuch.<app_domain>` | ns `kassenbuch` |
 | [Supplement tracker](supplement-tracker.md) | household supplement plan and daily ticks | LAN + tailnet, `supplements.<app_domain>` | ns `supplement-tracker` |
+| [Beanie](beanie.md) | how many coffees are left in the bean container | LAN + tailnet, `beanie.<app_domain>` | ns `beanie` |
 | [Glance](glance.md) | lab start page, release tracking | LAN + tailnet, `dash.<app_domain>` | ns `glance` |
 | [Home Assistant](home-assistant.md) | home automation appliance | LAN + tailnet, `https://ha.<lab_domain>`, not via the gateway | VM 161 on titan |
 

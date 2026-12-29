@@ -125,6 +125,7 @@ Gateway API `Gateway` (`lab`, namespace `gateway`) on `10.212.4.200`:
 | `passwords` | [Vaultwarden](workloads/vaultwarden.md) |
 | `kassenbuch` | [Kassenbuch](workloads/kassenbuch.md) |
 | `supplements` | [Supplement tracker](workloads/supplement-tracker.md) |
+| `beanie` | [Beanie](workloads/beanie.md) |
 | `ledger` | [Household ledger](workloads/household-ledger.md) |
 | `dash` | [Glance](workloads/glance.md) |
 | `login` | [Pocket ID](platform/pocket-id.md) |
@@ -229,6 +230,7 @@ Apps with a policy: [ExcaliDash](workloads/excalidash.md#where-it-runs),
 [Mealie](workloads/mealie.md#where-it-runs),
 [Memos](workloads/memos.md#where-it-runs),
 [Supplement tracker](workloads/supplement-tracker.md#where-it-runs),
+[Beanie](workloads/beanie.md#where-it-runs),
 [Vaultwarden](workloads/vaultwarden.md#where-it-runs),
 [Immich](workloads/immich.md#where-it-runs),
 [Nextcloud](workloads/nextcloud.md#where-it-runs). Two infrastructure

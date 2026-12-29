@@ -103,8 +103,8 @@ Once every app checks out, destroy the old zvols (`zfs destroy -r`) -- their
 replicas stay until removed as in
 [ZFS snapshots, *Removing an app*](backups.md#zfs-snapshots).
 
-**`bulk` PVCs** (Kassenbuch, Supplement tracker, Household ledger, Zot) are recreated as new,
-empty `pvc-<uuid>` directories under `slow/k8s-csi`. The old directories are
+**`bulk` PVCs** (Kassenbuch, Supplement tracker, Household ledger, Beanie,
+Zot) are recreated as new, empty `pvc-<uuid>` directories under `slow/k8s-csi`. The old directories are
 still there: scale the app to 0, copy the old directory's contents into the
 new one on the NAS, scale up -- as in
 [ZFS snapshots, *Restore a `bulk` PVC*](backups.md#zfs-snapshots) with the

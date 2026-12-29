@@ -50,7 +50,7 @@ Details, users, groups and recovery: [Pocket ID](platform/pocket-id.md).
 
 No SSO: TrueNAS (no OIDC), Vaultwarden (deliberately -- see
 [Vaultwarden](workloads/vaultwarden.md#not-enabled)), Kassenbuch,
-Home Assistant. Glance and Supplement tracker have no login at
+Home Assistant. Glance, Supplement tracker and Beanie have no login at
 all: being on the LAN or tailnet is the access control.
 
 ## Break-glass {#break-glass}
